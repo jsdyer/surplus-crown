@@ -5,7 +5,7 @@
 Follow federal sale listings, land identified for housing and Nova Scotia’s recorded land disposals. See which source supports each status and price.
 
 <!-- coolcode:guide -->
-Search Upper Tantallon to compare the Nova Scotia disposal files and the contract prices recorded for different parcels. Choose Federal sale listing to see asking prices separately. Provincial files have no parcel coordinates.
+Open Public land over time and select a Nova Scotia fiscal year to inspect the files behind each bar. Compare disposal counts, median prices and $1 entries, or narrow the chart to a location such as Halifax. Federal charts use dates when we checked the files. A listing that disappears has no confirmed sale outcome.
 <!-- /coolcode:guide -->
 
 ## Using the records
@@ -13,6 +13,14 @@ Search Upper Tantallon to compare the Nova Scotia disposal files and the contrac
 The three collections represent different events. Federal listings use published asking prices and are mapped only if an exact DFRP property number yields one coordinate-bearing parcel. The Public Land Bank layer includes the statuses actually returned by its service, including completed cases. Housing suitability does not establish vacancy, sale terms or transfer of title. Nova Scotia disposals have fiscal years and prices as filed. Recipients and mailing addresses are excluded. That table has no coordinates, and county-level locations do not identify a parcel. The weekly job preserves the first observed date of each changed federal listing status or asking price, with a separate label if the item disappears. Historical events before the first capture need other evidence. The same underlying property can appear in two source collections.
 
 Search, filter and download every matching record. Selecting a result exposes a shareable record URL. The local Natural Earth backdrop and zoomable point groups work from the deployed files. The optional street-map switch requests tiles from OpenStreetMap. Sources without coordinates still appear in the list and export.
+
+## Charts and observation dates
+
+[Public land over time](https://coolcode.ca/surplus-crown/trends/) links every bar to the contributing records. Use the chart CSV for period totals and the main browser for individual records. Search and chart controls work in the browser. Shareable URLs include the search terms, so opening a link sends those terms to the site.
+
+Nova Scotia fiscal counts include every matching disposal row in the current file. Location filters use the labels as filed. Price summaries parse one complete dollar amount, optionally marked as funds deemed paid or land exchange. Unclear values stay out of arithmetic and can be inspected separately. The median uses the middle value or the mean of the two middle values. Price calculations use integer cents before division. A median can fall between cents and the chart rounds its label to cents. These nominal contract amounts can include non-cash and $1 transfers. They cannot establish market values or cash proceeds.
+
+Federal observations are reconstructed from each record’s status and asking-price history at the end of each saved UTC check date. A successful refresh records that date in `data/status.json` even if no status changed. Multiple checks on one date share the last state. The initial dates come from verified editions 29694bb, bcbe85b, eaf10cc and c484cd8, each with identical record bytes. We never fill unobserved dates. Changes compare consecutive saved dates and returning records count as additions. A change to asking-price text can include a formatting change. Searches and geography filters use the latest saved descriptive fields. The first check has no comparison baseline.
 
 ## Sources and verification
 

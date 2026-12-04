@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Scotia land disposal prices and federal property trends · Surplus Crown</title>
+<meta name="description" content="Chart Nova Scotia land disposals by fiscal year, compare contract prices and inspect $1 records. Track federal listings and housing land-bank changes by observation date.">
+<link rel="canonical" href="https://coolcode.ca/surplus-crown/trends/">
+<meta property="og:title" content="Public land over time · Surplus Crown">
+<meta property="og:description" content="Explore Nova Scotia disposal records and federal property snapshots. Select a year or check date to see the files behind the numbers.">
+<link rel="stylesheet" href="../style.css">
+<script type="module" src="./app.mjs"></script><script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head><body data-tool-id="surplus-crown">
+<header><nav><a href="../">← Surplus Crown map and records</a><a href="https://coolcode.ca/">CoolCode</a></nav>
+<div class="mast"><p>PROPERTY RECORDS / HISTORY</p><h1>Public land over time</h1>
+<p>Did the years with the most Nova Scotia disposal records also have the highest contract prices? Pick a bar to see the files, or switch to federal listings to see what changed between checks.</p></div></header>
+<main class="trends">
+<div class="examples"><a href="./">Disposals by year</a><a href="?metric=median">Median price</a><a href="?metric=one">$1 entries</a><a href="?place=Halifax">Halifax files</a><a href="?series=sales">Federal listings</a><a href="?series=bank">Housing land bank</a></div>
+<p id="loading" role="status">Reading saved property records…</p>
+<div id="explore" hidden>
+<section class="panel controls">
+<label>Collection<select id="series"><option value="ns">Nova Scotia disposals</option><option value="sales">Federal sale listings</option><option value="bank">Housing land bank</option></select></label>
+<label>Measure<select id="metric"></select></label>
+<label><span id="geography">Location as filed</span><select id="place"></select></label>
+<label>Find a place, property or file<input id="q" type="search" placeholder="Try Upper Tantallon"></label>
+<label id="stage-wrap" hidden>Published stage<select id="stage"></select></label>
+<label id="exclude-wrap" hidden><input id="exclude" type="checkbox"> Exclude $1 entries from prices</label>
+</section>
+<div class="trend-grid">
+<section class="panel"><p id="scope" class="eyebrow"></p><h2 id="heading"></h2>
+<p id="explain"></p><p id="finding"></p>
+<div id="bars" role="group" aria-label="Choose a period to inspect"></div>
+<p class="hint">Bars start at zero. Each row represents one published fiscal year or one saved check. Spacing between checks can vary.</p>
+<div class="tools"><button id="download">Download chart CSV</button><a id="share">Link to this view</a></div></section>
+<section class="panel" id="records"><p class="eyebrow">SELECTED PERIOD</p><h2 id="period"></h2><p id="result" role="status"></p>
+<p id="delta"></p><div class="tools"><button id="back">Earlier</button><button id="next">Later</button></div>
+<p id="coverage"></p><ol id="files"></ol></section>
+</div><section class="panel"><h2>What the numbers mean</h2><p id="method"></p><p id="dates"></p><div id="sources"></div></section>
+</div><!-- fiscal table --><noscript>Enable JavaScript to select years and inspect the published records.</noscript>
+</main></body></html>

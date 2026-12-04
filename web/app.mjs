@@ -106,5 +106,6 @@ async function startApp(){
  for(const s of manifest.sources)$('sources').append(link(s.name,s.url));
  $('query').value=qs.has('q')?qs.get('q'):(qs.has('id')?'':config.defaultQuery);
  await region(qs.get('id'),qs);
+ if(location.hash==='#detail' && qs.has('id'))$('detail').scrollIntoView({block:'start'});
 }
 startApp().catch(fail);

@@ -54,6 +54,28 @@ def main():
                 page.set_viewport_size({"width":390,"height":844})
                 assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
                 page.screenshot(path=str(screenshots / "mobile.png"))
+                page.locator('.preview h2 a').click()
+                page.wait_for_selector('#bars button')
+                page.select_option('#metric','median')
+                page.check('#exclude')
+                page.locator('#bars button').first.click()
+                chosen=page.locator('#period').inner_text()
+                page.reload()
+                page.wait_for_selector('#bars button')
+                assert page.locator('#period').inner_text()==chosen
+                assert page.locator('#exclude').is_checked()
+                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+                with page.expect_download() as chart:
+                    page.click('#download')
+                assert chart.value.suggested_filename.endswith('-median.csv')
+                page.select_option('#series','sales')
+                page.select_option('#metric','left')
+                page.locator('#bars button').first.click()
+                assert 'no earlier observation' in page.locator('#coverage').inner_text()
+                page.select_option('#series','bank')
+                page.locator('#files a').first.click()
+                page.wait_for_selector('#detail dl')
+                assert 'id=bank-' in page.url
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: map, filters, record links, CSV and mobile layout")

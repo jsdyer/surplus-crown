@@ -5,3 +5,36 @@
 .workspace>*,.panel,.scroller{min-width:0}.panel{overflow-wrap:anywhere}
 
 .sortlabel{display:flex;align-items:center;gap:.4rem}.sortlabel select{max-width:14rem}
+
+.preview,.trend-grid,.controls{display:grid;gap:1rem}
+.preview{grid-template-columns:1fr minmax(18rem,.75fr);margin-bottom:1rem;align-items:center}
+.preview h2{font-size:1.7rem}
+.preview p{margin-bottom:0}
+.mini{display:flex;align-items:end;gap:.35rem;overflow:auto;margin-top:.4rem}
+.mini a{display:grid;flex:1;text-align:center;font-size:.78rem;gap:.15rem}
+.mini i,.track i{display:block;background:#306c62}
+.mini a:hover i,.mini a:focus i,#bars button[aria-pressed=true] i{background:var(--accent)}
+.examples{display:flex;flex-wrap:wrap;gap:.55rem;margin:.5rem 0 1rem}
+.examples a{border:1px solid var(--line);background:#fffdf5;padding:.5rem .75rem;border-radius:4px}
+.controls{grid-template-columns:repeat(4,minmax(0,1fr))}
+#exclude-wrap{display:flex;align-items:center;grid-column:1/-1}
+.trends [hidden]{display:none!important}
+.trend-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin:1rem 0;align-items:start}
+#bars,#files{max-height:35rem;overflow:auto}
+#bars button{display:grid;width:100%;grid-template-columns:6rem 1fr 8rem;align-items:center;text-align:left;gap:.6rem;min-height:46px;margin-bottom:.35rem;font-variant-numeric:tabular-nums}
+#bars button:focus-visible{outline-offset:-4px}
+#bars button[aria-pressed=true]{background:#f7e9d7;border:2px solid var(--accent)}
+.track{display:block;background:#edece1}
+.track i{height:1.1rem}
+#bars strong{text-align:right}
+#files{padding-left:1.7rem}
+#files li{border-bottom:1px solid var(--line);padding:.6rem .25rem}
+#files small,#files strong{display:block;margin-top:.3rem}
+#result,#finding{font-weight:650;color:var(--brand)}
+@media(max-width:760px){
+ .preview,.trend-grid{grid-template-columns:minmax(0,1fr)}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #bars button{grid-template-columns:1fr 1fr}
+ .track{grid-column:1/-1;grid-row:2}
+ #records{scroll-margin-top:.5rem}
+}

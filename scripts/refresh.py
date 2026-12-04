@@ -74,5 +74,10 @@ if __name__=='__main__':
     if sum(r['kind']=='Housing land bank' for r in records)<50 or sum(r['kind']=='Provincial disposal' for r in records)<100:raise ValueError('Source coverage incomplete')
     historic=ROOT/'data/CA.json.gz'
     prior={r['id']:r for r in json.loads(gzip.decompress(historic.read_bytes()))} if historic.exists() else {}
-    records=archive(records,prior,datetime.now(timezone.utc).date().isoformat())
-    save(records,[{'name':n,'url':p,'download':d} for n,p,d in zip(['Federal real estate for sale','Canada Public Land Bank','Nova Scotia real property disposals'],PAGES,[SALE,BANK,NS])])
+    today=datetime.now(timezone.utc).date().isoformat()
+    records=archive(records,prior,today)
+    status_path=ROOT/'data/status.json'
+    previous=json.loads(status_path.read_text()) if status_path.exists() else {}
+    checks=sorted(set(previous.get('checks',[])+[today]))
+    if checks[-1]!=today:raise ValueError('Check date precedes the last successful edition')
+    save(records,[{'name':n,'url':p,'download':d} for n,p,d in zip(['Federal real estate for sale','Canada Public Land Bank','Nova Scotia real property disposals'],PAGES,[SALE,BANK,NS])],{'checks':checks,'retrieved':today})

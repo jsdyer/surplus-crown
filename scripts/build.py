@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
 from html import escape
+from collections import Counter
 import json
 from pathlib import Path
 import re
@@ -62,7 +63,27 @@ def build(root=ROOT):
             page = page.replace(placeholder, escape(tool[key], quote=True))
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
+        rows=json.loads((stage/'data/CA.json').read_text())
+        counts=Counter(r['year'] for r in rows if r.get('year'))
+        bars=''.join(f'<a href="./trends/?period={escape(y)}" aria-label="{escape(y)}, {n} disposal records">'
+                     f'<b>{n}</b><i style="height:{55*n/max(counts.values()):.1f}px"></i><span>{escape(y[:4])}</span></a>'
+                     for y,n in sorted(counts.items()))
+        preview=f"""<section class="panel preview"><div><h2><a href="./trends/">Public land over time →</a></h2>
+        <p>Choose a fiscal year to inspect Nova Scotia disposal records. Compare contract prices, find $1 entries or
+        <a href="./trends/?series=sales">track federal listings by observation date</a>.</p></div>
+        <div><strong>Nova Scotia records by fiscal start year</strong><div class="mini">{bars}</div></div></section>"""
+        page=page.replace('<!-- trend preview -->',preview)
         index.write_text(page, encoding="utf-8")
+        trends=stage/'trends/index.html'
+        years=''.join(f'<tr><td><a href="?period={escape(y)}">{escape(y)}</a></td><td>{n}</td></tr>' for y,n in sorted(counts.items()))
+        table=f"""<details class="panel"><summary>All Nova Scotia disposal counts by fiscal year</summary>
+        <p>These totals include every provincial file in this edition, regardless of the chart filters.</p>
+        <table><thead><tr><th>Fiscal year</th><th>Disposal records</th></tr></thead><tbody>{years}</tbody></table>
+        <p><a href="https://data.novascotia.ca/d/2kw3-tjdw">Nova Scotia real property disposals</a></p></details>"""
+        trends.write_text(trends.read_text().replace('<!-- fiscal table -->',table))
+        urls=['https://coolcode.ca/surplus-crown/'+path for path in ('','trends/')]
+        (stage/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
+            ''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>')
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)
