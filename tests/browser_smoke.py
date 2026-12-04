@@ -1,4 +1,5 @@
 """Exercise the built starter at a project subpath in Chromium."""
+import json
 import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -44,7 +45,12 @@ def main():
                 with page.expect_download() as result:
                     page.click("#export")
                 assert result.value.suggested_filename.endswith(".csv")
-                page.select_option("#region","CA")
+                page.select_option("#province","Ontario")
+                assert "province=Ontario" in page.url
+                page.reload()
+                page.wait_for_selector("#recordlist button")
+                assert page.input_value("#province") == "Ontario"
+                page.select_option("#province","Nova Scotia")
                 page.locator("#query").fill("Upper Tantallon")
                 page.wait_for_function("document.querySelector('#detail h2')?.textContent.toLowerCase().includes('upper tantallon')")
                 assert "Contract price as filed" in page.locator("#detail").inner_text()
@@ -80,6 +86,22 @@ def main():
                 page.wait_for_selector('#detail dl')
                 assert 'compare/?region=NS&property=02717' in page.locator('#detail a').first.get_attribute('href')
                 assert 'compare/' in page.locator('.related a').first.get_attribute('href')
+                # A long marker name must wrap as words even on narrow screens.
+                rows = json.loads((ROOT / "dist/data/CA.json").read_text())
+                row = next(r for r in rows if r.get("geo"))
+                row["title"] = "Kejimkujik Seaside South West Port Mouton PID 70065214"
+                page.route("**/data/CA.json", lambda route: route.fulfill(json=[row]))
+                for width in (320, 1280):
+                    page.set_viewport_size({"width": width, "height": 850})
+                    page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?region=CA")
+                    page.wait_for_selector("#recordlist button")
+                    area = page.locator("#map")
+                    area.hover()
+                    label = page.locator(".leaflet-tooltip")
+                    label.wait_for()
+                    box, bounds = label.bounding_box(), area.bounding_box()
+                    assert box["width"] > 130 and box["height"] < 120, box
+                    assert bounds["x"] <= box["x"] <= bounds["x"] + bounds["width"] - box["width"]
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: map, filters, record links, CSV and mobile layout")

@@ -1,5 +1,5 @@
 import {folded,selectRows,quote} from './model.mjs';
-import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs';
+import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=regions';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const v=document.createElement(tag);if(text!==undefined)v.textContent=text;if(cls)v.className=cls;return v};
 export {el};
@@ -31,12 +31,26 @@ function gridMarkers(){
  }
  for(const group of bins.values()){
   const first=group[0],cluster=group.length>1, marker=L.circleMarker(first.geo,{radius:cluster?Math.min(18,8+Math.log2(group.length)*1.7):6,weight:2,color:'#fffdf4',fillColor:cluster?'#28554e':'#ac4c23',fillOpacity:.94}).addTo(marks);
-  marker.bindTooltip(el('span',cluster?group.length+' records':first.title));
+  const point=map.latLngToContainerPoint(first.geo);
+  marker.bindTooltip(el('span',cluster?group.length+' records':first.title),{
+   direction:point.y<=map.getSize().y/2?'bottom':'top',opacity:1
+  });
+  marker.on('tooltipopen',({tooltip})=>{
+   // Leaflet positions the label relative to a zero-width pane. Give it room
+   // to wrap at words, then keep it inside the map near either edge.
+   const label=tooltip.getElement(), bounds=map.getContainer().getBoundingClientRect();
+   label.style.maxWidth=Math.min(280,bounds.width-16)+'px';
+   label.style.removeProperty('--shift');
+   tooltip.update();
+   const box=label.getBoundingClientRect();
+   const shift=Math.max(bounds.left+8-box.left,Math.min(0,bounds.right-8-box.right));
+   label.style.setProperty('--shift',shift+'px');
+  });
   marker.on('click',()=>{
    if(cluster&&zoom<17){map.fitBounds(group.map(x=>x.geo),{padding:[40,40],maxZoom:zoom+3});return}
    if(cluster){
     const div=el('div');div.append(el('strong',group.length+' records here'));const box=el('div',undefined,'map-group');div.append(box);
-    for(const row of group){const b=el('button',row.title);b.onclick=()=>{map.closePopup();pick(row,false)};box.append(b)}marker.bindPopup(div).openPopup();
+    for(const row of group){const b=el('button',row.title);b.onclick=()=>{map.closePopup();pick(row,false)};box.append(b)}marker.bindPopup(div,{maxWidth:Math.min(280,map.getSize().x-64)}).openPopup();
    } else pick(first,false);
   });
  }
@@ -53,7 +67,7 @@ function pick(row,move=true){
  if(row){const d=$('detail');const h=el('h2',row.title);d.append(el('p',row.kind+' · '+row.status,'eyebrow'),h,el('p',[row.place,row.province].filter(Boolean).join(', '),'subtitle'));details(row,d);
   if(move&&row.geo){map.setView(row.geo,Math.max(12,map.getZoom()));gridMarkers()}
  }else $('detail').append(el('p','No matching record.'));
- drawList();const u=new URL(location.href);if(row)u.searchParams.set('id',row.id);else u.searchParams.delete('id');for(const id of ['query','kind','status','owner','extra','order']){const key=id==='query'?'q':id,val=$(id).value;if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)}history.replaceState(null,'',u);
+ drawList();const u=new URL(location.href);if(row)u.searchParams.set('id',row.id);else u.searchParams.delete('id');for(const id of ['query','province','kind','status','owner','extra','order']){const key=id==='query'?'q':id,val=$(id).value;if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)}history.replaceState(null,'',u);
 }
 function drawList(){
  const wrap=$('recordlist');wrap.replaceChildren();
@@ -66,7 +80,7 @@ function drawList(){
 }
 function render(fit=true,preferred){
  const old=selected?.id;
- filtered=selectRows(records,$('query').value,$('kind').value,$('status').value,$('owner').value,r=>qualifies(r,$('extra').value));
+ filtered=selectRows(records,$('query').value,$('kind').value,$('status').value,$('owner').value,r=>(!$('province').value||r.province===$('province').value)&&qualifies(r,$('extra').value));
  const order=sorts.find(x=>x[0]===$('order').value);
  if(order?.[2])filtered.sort((a,b)=>order[2](a,b)||defaultOrder(a,b));
  start=0;
@@ -81,14 +95,19 @@ async function region(preferred, initial){
  const data=await read('./data/'+g+'.json');if(version!==generation)return;
  records=data.map(r=>({...r,search:folded([r.title,r.province,r.place,r.address,r.id,r.property,r.kind,r.status,r.owner,...extraTerms(r)].join(' '))})).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
  options('kind',records.map(r=>r.kind),config.allKind);options('owner',records.map(r=>r.owner),config.allOwner);options('status',records.map(r=>r.status),config.allStatus);
- if(initial)for(const k of ['kind','status','owner','extra','order']){const val=initial.get(k);if([...$(k).options].some(o=>o.value===val))$(k).value=val}
+ options('province',records.map(r=>r.province),'All represented places');
+ // Old links used the details filter for BC and Nova Scotia.
+ if(initial&&!initial.has('province')&&['bc','ns'].includes(initial.get('extra'))){
+  initial.set('province',initial.get('extra')==='bc'?'British Columbia':'Nova Scotia');
+ }
+ if(initial)for(const k of ['province','kind','status','owner','extra','order']){const val=initial.get(k);if([...$(k).options].some(o=>o.value===val))$(k).value=val}
  const u=new URL(location.href);u.searchParams.set('region',g);history.replaceState(null,'',u);render(true,preferred);
 }
 function fail(){ $('count').textContent='The record file could not load. Reload this page to try again.'; }
 $('region').onchange=()=>{for(const id of ['query','kind','owner','status','extra'])$(id).value='';region().catch(fail)};
 $('query').oninput=()=>render();
-for(const id of ['kind','status','owner','extra','order'])$(id).onchange=()=>render();
-$('clear').onclick=()=>{for(const id of ['query','kind','status','owner','extra','order'])$(id).value='';render()};
+for(const id of ['province','kind','status','owner','extra','order'])$(id).onchange=()=>render();
+$('clear').onclick=()=>{for(const id of ['query','province','kind','status','owner','extra','order'])$(id).value='';render()};
 $('prev').onclick=()=>{start=Math.max(0,start-perPage);drawList()};$('next').onclick=()=>{start+=perPage;drawList()};
 $('frame').onclick=frame;
 $('export').onclick=()=>{
