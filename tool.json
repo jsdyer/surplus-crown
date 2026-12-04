@@ -1,7 +1,7 @@
 {
   "id": "surplus-crown",
   "title": "Surplus Crown",
-  "description": "Chart Nova Scotia land disposals and contract prices by fiscal year. Track federal sale listings and housing land-bank stages across saved checks, then open individual records.",
+  "description": "Track federal sale listings and housing sites, compare them with federal parcels, and chart Nova Scotia land disposals and contract prices by fiscal year.",
   "category": "places",
   "tags": [
     "surplus",
@@ -12,7 +12,9 @@
     "contract prices",
     "land sales",
     "fiscal year",
-    "public land"
+    "public land",
+    "federal property number",
+    "housing sites"
   ],
   "icon": "building-2",
   "url": "/surplus-crown/",

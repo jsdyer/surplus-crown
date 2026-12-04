@@ -38,3 +38,5 @@
  .track{grid-column:1/-1;grid-row:2}
  #records{scroll-margin-top:.5rem}
 }
+
+.related{margin:0 0 1rem;border-left:4px solid var(--brand)}.related strong{display:block;margin-bottom:.25rem}#detail{scroll-margin-top:1rem}

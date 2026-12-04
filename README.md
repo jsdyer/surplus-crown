@@ -2,11 +2,20 @@
 
 [Open Surplus Crown](https://coolcode.ca/surplus-crown/)
 
-Follow federal sale listings, land identified for housing and Nova Scotia’s recorded land disposals. See which source supports each status and price.
+Track federal sale listings and housing sites, compare them with federal parcels, and chart Nova Scotia land disposals and contract prices by fiscal year.
 
 <!-- coolcode:guide -->
-Open Public land over time and select a Nova Scotia fiscal year to inspect the files behind each bar. Compare disposal counts, median prices and $1 entries, or narrow the chart to a location such as Halifax. Federal charts use dates when we checked the files. A listing that disappears has no confirmed sale outcome.
+Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
 <!-- /coolcode:guide -->
+
+## Compare the two federal files
+
+[One property, two records](https://coolcode.ca/federal-property-atlas/compare/) reads the deployed editions of both tools when you open it. Try [Port Moody](https://coolcode.ca/federal-property-atlas/compare/?region=BC&property=62889) or [Greenwood](https://coolcode.ca/federal-property-atlas/compare/?region=NS&property=02717). Search either name, filter by province or switch to numbers present in just one tool. Links preserve the search in the address. Reopening or sharing one sends those terms to CoolCode.
+
+The comparison groups by province and the full federal property number, preserving leading zeros and all parcels. A housing proposal can cover only part of a larger property. The two publishers can give different names, points and dates. A shared number alone establishes neither vacancy nor sale. Missing numbers, provincial disposals and places outside the two Atlas provinces are excluded. No address or proximity guesses are used.
+
+Both tools retain their own weekly refresh. For local comparison testing serve their built directories under sibling paths named `federal-property-atlas` and `surplus-crown` on the same origin.
+
 
 ## Using the records
 

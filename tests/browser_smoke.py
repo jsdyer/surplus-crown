@@ -76,6 +76,10 @@ def main():
                 page.locator('#files a').first.click()
                 page.wait_for_selector('#detail dl')
                 assert 'id=bank-' in page.url
+                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?id=bank-02717#detail")
+                page.wait_for_selector('#detail dl')
+                assert 'compare/?region=NS&property=02717' in page.locator('#detail a').first.get_attribute('href')
+                assert 'compare/' in page.locator('.related a').first.get_attribute('href')
                 assert not errors, errors
                 browser.close()
             print("Browser checks passed: map, filters, record links, CSV and mobile layout")
