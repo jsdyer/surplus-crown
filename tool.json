@@ -1,7 +1,7 @@
 {
   "id": "surplus-crown",
   "title": "Surplus Crown",
-  "description": "Browse federal housing sites and sale listings by province or territory. Compare BC and Nova Scotia parcels and chart Nova Scotia disposal prices by fiscal year.",
+  "description": "Find familiar places in federal housing and sale listings, from Shannon Park to Port Moody Postal Station. Compare federal parcels and chart Nova Scotia disposal prices.",
   "category": "places",
   "tags": [
     "surplus",
@@ -14,7 +14,19 @@
     "fiscal year",
     "public land",
     "federal property number",
-    "housing sites"
+    "housing sites",
+    "Shannon Park",
+    "Port Moody Postal Station",
+    "Brandon Federal Building",
+    "Tunney’s Pasture",
+    "Garden City Skyway area",
+    "Laval Penitentiary",
+    "Clements Park and CFB Greenwood",
+    "A dollar at Sable River",
+    "Currie in Calgary",
+    "L’Esplanade Laurier",
+    "Fort McMurray Post Office",
+    "Bruce Pit"
   ],
   "icon": "building-2",
   "url": "/surplus-crown/",

@@ -5,8 +5,12 @@
 Browse federal housing sites and sale listings by province or territory. Compare BC and Nova Scotia parcels and chart Nova Scotia disposal prices by fiscal year.
 
 <!-- coolcode:guide -->
-Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
+Open Familiar places to see which block at Shannon Park appears in the housing file, what the government asked for land near the Garden City Skyway or how Nova Scotia recorded a dollar at Sable River. Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
 <!-- /coolcode:guide -->
+
+## [Familiar places](https://coolcode.ca/surplus-crown/familiar/)
+
+Edit `web/familiar.json` to add a stable anchor, exact record ID, reader label and question or observation. Check the story against the current source before changing it. The first three available places appear beside the search. Each build reads current fields from the edition and skips missing IDs. Removing a record cannot establish a sale. Use the normal build and publication procedure below.
 
 ## Compare the two federal files
 

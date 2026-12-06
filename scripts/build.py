@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+from familiar import gallery
 from html import escape
 from collections import Counter
 import json
@@ -73,6 +74,7 @@ def build(root=ROOT):
         <a href="./trends/?series=sales">track federal listings by observation date</a>.</p></div>
         <div><strong>Nova Scotia records by fiscal start year</strong><div class="mini">{bars}</div></div></section>"""
         page=page.replace('<!-- trend preview -->',preview)
+        page = page.replace("<!-- familiar -->",gallery(stage,tool))
         index.write_text(page, encoding="utf-8")
         trends=stage/'trends/index.html'
         years=''.join(f'<tr><td><a href="?period={escape(y)}">{escape(y)}</a></td><td>{n}</td></tr>' for y,n in sorted(counts.items()))
@@ -81,7 +83,7 @@ def build(root=ROOT):
         <table><thead><tr><th>Fiscal year</th><th>Disposal records</th></tr></thead><tbody>{years}</tbody></table>
         <p><a href="https://data.novascotia.ca/d/2kw3-tjdw">Nova Scotia real property disposals</a></p></details>"""
         trends.write_text(trends.read_text().replace('<!-- fiscal table -->',table))
-        urls=['https://coolcode.ca/surplus-crown/'+path for path in ('','trends/')]
+        urls=['https://coolcode.ca/surplus-crown/'+path for path in ('','trends/','familiar/')]
         (stage/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+
             ''.join('<url><loc>'+url+'</loc></url>' for url in urls)+'</urlset>')
         (stage / ".nojekyll").touch()

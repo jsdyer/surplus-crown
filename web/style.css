@@ -43,3 +43,15 @@
 }
 
 .related{margin:0 0 1rem;border-left:4px solid var(--brand)}.related strong{display:block;margin-bottom:.25rem}#detail{scroll-margin-top:1rem}
+
+/* A short way into the records, with the complete selection on its own page. */
+.familiar-start{padding:.8rem 1rem;border-left:4px solid var(--brand);background:var(--tint);margin:1rem 0;line-height:1.8}
+.familiar-start a{display:inline-block;margin-right:.9rem}
+.familiar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem;margin-block:1rem}
+.familiar-grid article{padding:1.15rem;background:white;border:1px solid var(--line);border-top:4px solid var(--brand);overflow-wrap:anywhere;scroll-margin-top:1rem;display:flex;flex-direction:column;align-items:start}
+.familiar-grid article:target{outline:3px solid var(--accent)}
+.familiar-grid h2{margin:.3rem 0}
+.familiar-grid p{margin:.4rem 0 .8rem}
+.familiar-grid small{color:var(--muted)}
+.familiar-grid .open-record{margin-top:auto;display:inline-block;padding:.6rem .8rem;color:white;background:var(--brand);font-weight:700}
+.familiar-grid .evidence{margin-top:.7rem}

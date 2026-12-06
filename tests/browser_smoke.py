@@ -103,6 +103,20 @@ def main():
                     assert box["width"] > 130 and box["height"] < 120, box
                     assert bounds["x"] <= box["x"] <= bounds["x"] + bounds["width"] - box["width"]
                 assert not errors, errors
+                page.unroute_all()
+                page.set_viewport_size({"width":320,"height":800})
+                base=f"http://127.0.0.1:{server.server_port}/example-tool/"
+                page.goto(base)
+                page.locator('.familiar-start a').first.click()
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                links = page.locator('.open-record').evaluate_all('(a)=>a.map(n=>n.href)')
+                assert links
+                for url in links:
+                    page.goto(url)
+                    page.wait_for_selector('#recordlist .active')
+                    assert page.locator('#recordlist button').count()==1
+                    assert page.locator('#detail h2').inner_text()==page.locator('#recordlist .active strong').inner_text()
+                assert not errors,errors
                 browser.close()
             print("Browser checks passed: map, filters, record links, CSV and mobile layout")
         finally:

@@ -31,9 +31,22 @@ class BuildTests(unittest.TestCase):
         self.assertIn('&lt;img', page)
         self.assertNotIn('<img', page)
         self.assertNotIn('{{', page)
-        self.assertIn('href="./style.css?v=regions"', page)
+        self.assertIn('href="./style.css?v=familiar"', page)
         self.assertFalse((self.root / "dist/private.txt").exists())
         self.assertTrue((self.root / "dist/.nojekyll").exists())
+
+    def test_familiar_places_follow_edition(self):
+        picks=self.root/'web/familiar.json'
+        rows=json.loads(picks.read_text())
+        picks.write_text(json.dumps([['gone','unknown','Missing property','Gone'],*rows]))
+        build(self.root)
+        dist=self.root/'dist'
+        page=(dist/'familiar/index.html').read_text()
+        self.assertNotIn('Missing property',page)
+        self.assertIn('familiar/',(dist/'sitemap.xml').read_text())
+        self.assertIn('./familiar/',(dist/'index.html').read_text())
+        self.assertIn('class="open-record"',page)
+        self.assertIn('class="evidence"',page)
 
     def test_url_matches_tool_id(self):
         self.edit(url="/different/")
