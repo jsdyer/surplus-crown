@@ -1,5 +1,5 @@
 import {folded,selectRows,quote} from './model.mjs';
-import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=regions';
+import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=canada';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const v=document.createElement(tag);if(text!==undefined)v.textContent=text;if(cls)v.className=cls;return v};
 export {el};
@@ -92,7 +92,7 @@ function render(fit=true,preferred){
 async function read(file){const r=await fetch(file);if(!r.ok)throw Error('Record file failed');return r.json()}
 async function region(preferred, initial){
  const version=++generation; const g=$('region').value;
- const data=await read('./data/'+g+'.json');if(version!==generation)return;
+ const data=await read('./data/'+g+'.json?v=atlas');if(version!==generation)return;
  records=data.map(r=>({...r,search:folded([r.title,r.province,r.place,r.address,r.id,r.property,r.kind,r.status,r.owner,...extraTerms(r)].join(' '))})).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
  options('kind',records.map(r=>r.kind),config.allKind);options('owner',records.map(r=>r.owner),config.allOwner);options('status',records.map(r=>r.status),config.allStatus);
  options('province',records.map(r=>r.province),'All represented places');

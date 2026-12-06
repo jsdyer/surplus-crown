@@ -5,10 +5,32 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 import gzip, json, os, zipfile, xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-PROVINCES = {'British Columbia':'BC', 'Nova Scotia':'NS'}
+PROVINCES = {
+    'Alberta':'AB', 'British Columbia':'BC', 'Manitoba':'MB', 'New Brunswick':'NB',
+    'Newfoundland and Labrador':'NL', 'Northwest Territories':'NT', 'Nova Scotia':'NS',
+    'Nunavut':'NU', 'Ontario':'ON', 'Prince Edward Island':'PE', 'Quebec':'QC',
+    'Québec':'QC', 'Saskatchewan':'SK', 'Yukon':'YT',
+}
+
+
+def atlas_links(row):
+    """Use the same exact regional key for static highlights and interactive records."""
+    region = PROVINCES.get(row.get('province'))
+    if not region or not row['id'].startswith(('bank-', 'sale-')):
+        return {}
+    number = str(row.get('property') or '').strip()
+    key = {'property': number} if number else {'record': row['id']}
+    base = '/federal-property-atlas/'
+    links = {'compare': base+'compare/?'+urlencode(dict(region=region, **key))}
+    if number:
+        links['search'] = base+'?'+urlencode(dict(region=region, q=number))
+    return {'atlas': links}
+
+
 def source(url, name):
     cached = os.environ.get('COOLCODE_SOURCE_DIR')
     if cached:
@@ -55,5 +77,8 @@ def expand(source_dir, stage):
     d=stage/'data';d.mkdir()
     s=json.loads((source_dir/'status.json').read_text())
     for group in s['groups']:
-        (d/(group+'.json')).write_bytes(gzip.decompress((source_dir/(group+'.json.gz')).read_bytes()))
+        rows=json.loads(gzip.decompress((source_dir/(group+'.json.gz')).read_bytes()))
+        for row in rows:
+            row.update(atlas_links(row))
+        (d/(group+'.json')).write_text(json.dumps(rows,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     (d/'status.json').write_bytes((source_dir/'status.json').read_bytes())

@@ -86,11 +86,22 @@ def main():
                 page.wait_for_selector('#detail dl')
                 assert 'compare/?region=NS&property=02717' in page.locator('#detail a').first.get_attribute('href')
                 assert 'compare/' in page.locator('.related a').first.get_attribute('href')
+                for key, region, number in [('sale-12455','MB','12455'), ('bank-Tremblay9','ON','16686'),
+                                            ('bank-04761','NB','04761'), ('bank-20659','NT','20659'),
+                                            ('bank-CLC003','AB',None)]:
+                    page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?id={key}#detail")
+                    page.wait_for_selector('#detail dl')
+                    links = page.locator('#detail a[href^="/federal-property-atlas/"]').evaluate_all('(a)=>a.map(n=>n.getAttribute("href"))')
+                    query = 'property='+number if number else 'record='+key
+                    expected = [f'/federal-property-atlas/compare/?region={region}&{query}']
+                    if number:
+                        expected.append(f'/federal-property-atlas/?region={region}&q={number}')
+                    assert links == expected, links
                 # A long marker name must wrap as words even on narrow screens.
                 rows = json.loads((ROOT / "dist/data/CA.json").read_text())
                 row = next(r for r in rows if r.get("geo"))
                 row["title"] = "Kejimkujik Seaside South West Port Mouton PID 70065214"
-                page.route("**/data/CA.json", lambda route: route.fulfill(json=[row]))
+                page.route("**/data/CA.json*", lambda route: route.fulfill(json=[row]))
                 for width in (320, 1280):
                     page.set_viewport_size({"width": width, "height": 850})
                     page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?region=CA")
@@ -109,6 +120,8 @@ def main():
                 page.goto(base)
                 page.locator('.familiar-start a').first.click()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert page.locator('#brandon a[href="/federal-property-atlas/compare/?region=MB&property=12455"]').count()
+                assert not page.locator('#sable-river a[href^="/federal-property-atlas/"]').count()
                 links = page.locator('.open-record').evaluate_all('(a)=>a.map(n=>n.href)')
                 assert links
                 for url in links:

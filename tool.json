@@ -1,7 +1,7 @@
 {
   "id": "surplus-crown",
   "title": "Surplus Crown",
-  "description": "Find familiar places in federal housing and sale listings, from Shannon Park to Port Moody Postal Station. Compare federal parcels and chart Nova Scotia disposal prices.",
+  "description": "Find familiar places in federal housing and sale listings, from Shannon Park to Port Moody Postal Station. Compare federal parcels across Canada and chart Nova Scotia disposal prices.",
   "category": "places",
   "tags": [
     "surplus",
@@ -26,7 +26,12 @@
     "Currie in Calgary",
     "L’Esplanade Laurier",
     "Fort McMurray Post Office",
-    "Bruce Pit"
+    "Bruce Pit",
+    "Tremblay Road",
+    "Yellowknife",
+    "Grand Falls",
+    "St. John’s",
+    "Kyle"
   ],
   "icon": "building-2",
   "url": "/surplus-crown/",

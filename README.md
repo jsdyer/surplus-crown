@@ -2,10 +2,10 @@
 
 [Open Surplus Crown](https://coolcode.ca/surplus-crown/)
 
-Browse federal housing sites and sale listings by province or territory. Compare BC and Nova Scotia parcels and chart Nova Scotia disposal prices by fiscal year.
+Browse federal housing sites and sale listings by province or territory. Compare federal parcels across Canada and chart Nova Scotia disposal prices by fiscal year.
 
 <!-- coolcode:guide -->
-Open Familiar places to see which block at Shannon Park appears in the housing file, what the government asked for land near the Garden City Skyway or how Nova Scotia recorded a dollar at Sable River. Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
+Open Familiar places to see which block at Shannon Park appears in the housing file, what the government asked for land near the Garden City Skyway or how Nova Scotia recorded a dollar at Sable River. Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Tremblay Road in Ottawa or 44 Street in Yellowknife to see why addresses alone can be misleading. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
 <!-- /coolcode:guide -->
 
 ## [Familiar places](https://coolcode.ca/surplus-crown/familiar/)
@@ -16,7 +16,7 @@ Edit `web/familiar.json` to add a stable anchor, exact record ID, reader label a
 
 [Follow a federal property](https://coolcode.ca/federal-property-atlas/compare/) reads the deployed editions of both tools when you open it. Try [Port Moody](https://coolcode.ca/federal-property-atlas/compare/?region=BC&property=62889) or [Greenwood](https://coolcode.ca/federal-property-atlas/compare/?region=NS&property=02717). Search either name, filter by province or switch to numbers present in just one tool. Links preserve the search in the address. Reopening or sharing one sends those terms to CoolCode.
 
-The comparison groups by province and the full federal property number, preserving leading zeros and all parcels. A housing proposal can cover only part of a larger property. The two publishers can give different names, points and dates. A shared number alone establishes neither vacancy nor sale. Browse federal listings in every represented province or territory. Try [Brandon](https://coolcode.ca/federal-property-atlas/compare/?region=MB&property=12455) for two listings under one number. Parcel matching covers BC and Nova Scotia only. The comparison labels other places as outside coverage, keeps unnumbered listings separate and excludes provincial disposals. No address or proximity guesses are used.
+The comparison groups by province and the full federal property number, preserving leading zeros and all parcels. A housing proposal can cover only part of a larger property. The two publishers can give different names, points and dates. A shared number alone establishes neither vacancy nor sale. Browse federal listings in every represented province or territory. Try [Brandon](https://coolcode.ca/federal-property-atlas/compare/?region=MB&property=12455) for two listings under one number. The parcel directory covers all ten provinces and three territories. Listings vary by region. The comparison keeps unnumbered listings separate and excludes provincial disposals. Try [Tremblay Road](https://coolcode.ca/federal-property-atlas/compare/?region=ON&property=16686) for several Ottawa listings under one number. A missing match cannot establish a disposal. The build adds comparison links to each federal listing using the region names in scripts/edition.py. If publishers change their spellings, check the Atlas codes there and rerun the build and tests. No address or proximity guesses are used.
 
 Both tools retain their own weekly refresh. For local comparison testing serve their built directories under sibling paths named `federal-property-atlas` and `surplus-crown` on the same origin.
 

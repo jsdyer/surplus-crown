@@ -70,5 +70,35 @@
     "bank-04230",
     "Bruce Pit",
     "Two records can share a familiar place name. Search Bruce Pit in Ottawa and compare the property numbers before assuming the entries describe the same land."
+  ],
+  [
+    "tremblay",
+    "bank-Tremblay9",
+    "Tremblay Road in Ottawa",
+    "How many addresses can one federal number cover? Compare 16686 to see how the directory and the housing list describe separate sites along the road."
+  ],
+  [
+    "yellowknife",
+    "bank-20659",
+    "44 Street in Yellowknife",
+    "Read the street number in each source. The federal property number connects the records even when their addresses differ. Confirm the exact site before relying on either address."
+  ],
+  [
+    "st-johns",
+    "bank-22403",
+    "Empire Avenue in St. John’s",
+    "The housing list gives a street number. Follow the comparison to see which intersection the directory uses for the same property."
+  ],
+  [
+    "grand-falls",
+    "bank-04761",
+    "Broadway Boulevard in Grand Falls",
+    "Look for the leading zero in property 04761. The directory describes the building on the site. The housing record describes a possible use for the land."
+  ],
+  [
+    "kyle",
+    "bank-13912",
+    "Third Avenue in Kyle, Saskatchewan",
+    "Can you find a parcel with this number? If only the housing listing appears, the current directory has no exact match here. That gap alone tells us nothing about a sale."
   ]
 ]

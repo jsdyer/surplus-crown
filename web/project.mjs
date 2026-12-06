@@ -3,14 +3,14 @@ export const config={slug:'surplus-crown',groups:{CA:'Canada'},defaultGroup:'CA'
 export function qualifies(r,k){return !k||({mapped:!!r.geo,priced:!!r.price,history:r.history?.length>1})[k]}
 export const extraTerms=r=>[r.description,r.year,r.file,r.use,r.price];
 export function details(r,d){
- if(r.property&&['Nova Scotia','British Columbia'].includes(r.province)){
-  const region=r.province==='Nova Scotia'?'NS':'BC';
-  href(d,'Compare property '+r.property+' with Federal Property Atlas →','/federal-property-atlas/compare/?'+new URLSearchParams({region,property:r.property}));
-  href(d,'Search the Atlas for '+r.property,'/federal-property-atlas/?'+new URLSearchParams({region,q:r.property}));
- }else if(r.property){
-  const region=Object.entries({AB:'Alberta',MB:'Manitoba',NB:'New Brunswick',NL:'Newfoundland and Labrador',NT:'Northwest Territories',NU:'Nunavut',ON:'Ontario',PE:'Prince Edward Island',QC:'Quebec',SK:'Saskatchewan',YT:'Yukon'}).find(([,name])=>name===r.province)?.[0];
-  if(region)href(d,'See all federal listings for property '+r.property+' →','/federal-property-atlas/compare/?'+new URLSearchParams({region,property:r.property}));
-  d.append(node('p','The Atlas currently has parcel details for BC and Nova Scotia only.'));
+ if(r.atlas){
+  href(d,r.property?'Compare property '+r.property+' with Federal Property Atlas →':'Open this unnumbered listing in the federal comparison →',r.atlas.compare);
+  if(r.atlas.search){
+   href(d,'Search directory parcels for '+r.property+' in '+r.province,r.atlas.search);
+   d.append(node('p','The comparison checks the full property number in this province or territory. A single number can cover several parcels or listings. A proposal may concern only part of the site.'));
+  }else{
+   d.append(node('p','This listing has no federal property number. It stays separate even if another record has a similar name or address.'));
+  }
  }
  facts(d,[['Custodian or publisher',r.owner],['Recorded address',r.address],['Property type',r.use],['Federal property ID',r.property],['Provincial file',r.file],['Fiscal year',r.year],[r.priceLabel||'Recorded price',r.price],['Map location',r.geo?r.position:'No official coordinates in this extract']]);
  d.append(node('p',r.description||'The public file lists the address and the asking terms available at its publication date.'));

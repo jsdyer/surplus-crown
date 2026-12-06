@@ -25,10 +25,11 @@ def gallery(stage, tool):
             quick.append(a('./familiar/#'+slug, name))
         jumps.append(a('#'+slug,name))
         evidence, source, source_label = detail(r,status)
+        compare = a(r['atlas']['compare'], 'Compare federal records →', 'evidence') if r.get('atlas') else ''
         cards.append(f"""<article id="{h(slug)}"><small>{h(r['place'])} · {h(r['province'])}</small>
         <h2>{h(name)}</h2><p>{h(story)}</p>
         <strong>{h(r['title'])}</strong><p>{h(r['owner'])} · {h(r['status'])}</p>{evidence}
-        {a(url,'Open this record →','open-record')}{a(source,source_label+' ↗','evidence')}</article>""")
+        {a(url,'Open this record →','open-record')}{compare}{a(source,source_label+' ↗','evidence')}</article>""")
     folder = stage/'familiar'
     folder.mkdir()
     title = h(tool['title'])
