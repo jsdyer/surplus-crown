@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-02",
+  "retrieved": "2026-12-08",
   "count": 279,
   "mapped": 90,
   "sources": [
@@ -19,13 +19,14 @@
       "download": "https://data.novascotia.ca/api/views/2kw3-tjdw/rows.csv?accessType=DOWNLOAD"
     }
   ],
-  "groups": [
-    "CA"
-  ],
   "checks": [
     "2026-11-19",
     "2026-11-24",
     "2026-12-01",
-    "2026-12-02"
+    "2026-12-02",
+    "2026-12-08"
+  ],
+  "groups": [
+    "CA"
   ]
 }
