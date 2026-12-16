@@ -1,5 +1,7 @@
 """Collect separately evidenced federal / provincial property records and their dated observations."""
-import csv, gzip, io, json, os
+import csv, gzip, io, json, os, time
+from http.client import IncompleteRead
+from urllib.error import HTTPError, URLError
 from hashlib import sha256
 from datetime import datetime,timezone
 from urllib.parse import urlencode
@@ -26,15 +28,32 @@ def require_complete(actual, expected):
 
 
 PAGES=['https://open.canada.ca/data/en/dataset/e7a3accb-d419-4d8a-b612-0a601ba4540c','https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/public-lands-homes/bank-mapping-tool.html','https://data.novascotia.ca/d/2kw3-tjdw']
+def sale_download():
+    # A failed check must never become a disappearance in the sales history.
+    try:
+        return source(SALE, 'sale.csv')
+    except HTTPError as exc:
+        if exc.code not in {408, 500, 502, 503, 504}:
+            raise
+    except (TimeoutError, ConnectionError, IncompleteRead, URLError):
+        pass
+    time.sleep(5)
+    return source(SALE, 'sale.csv')
+
+
 def offers(raw, directory):
-    rows=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
-    names=rows.fieldnames
+    rows=csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True)
+    names=rows.fieldnames or []
+    if not names or len(names) != len(set(names)):
+        raise ValueError('Missing or repeated federal sale headings')
     def field(row,prefix):
         key=next((s for s in names if s.startswith(prefix)),None)
         if key is None:raise ValueError('Missing property column '+prefix)
         return (row[key] or '').strip()
     records=[]
     for x in rows:
+        if None in x or None in x.values():
+            raise ValueError('Incomplete federal sale row')
         code=field(x,'Property-Number')
         if not code:raise ValueError('Listed property lacks identifier')
         records.append({'group':'CA','id':'sale-'+code,'property':code,'title':field(x,'Street-address-Adresse-municipale-eng'),
@@ -42,7 +61,11 @@ def offers(raw, directory):
           'kind':'Federal sale listing','status':'Listed for sale','owner':'Public Services and Procurement Canada',
           'geo':None,'source':PAGES[0],'price':field(x,'Price-Prix'),'priceLabel':'Published asking price (CAD)',
           'description':field(x,'Current-Recent-use-Utilisation-actuelle-récente-eng'),'use':field(x,'Type-listing-Type-inscription-eng')})
+    if not records:
+        raise ValueError('Empty federal sale export. Verify before marking all properties unlisted.')
     by_id={r['property']:r for r in records}
+    if len(by_id) != len(records):
+        raise ValueError('Duplicate sale property number')
     for e in elements(directory,{'Property'}):
         r=by_id.get(txt(e,'Property_Number'))
         if not r:continue
@@ -87,7 +110,7 @@ def archive(current, old, today):
         r['history']=history
     return list(by_id.values())
 if __name__=='__main__':
-    records=offers(source(SALE,'sale.csv'),source(DFRP,'dfrp.zip'))
+    records=offers(sale_download(),source(DFRP,'dfrp.zip'))
     records.extend(housing(source(BANK,'banksites.json')))
     expected = None if os.environ.get('COOLCODE_SOURCE_DIR') else expected_rows(source(COUNT_URL, 'ns-count.json'))
     records.extend(provincial(source(NS,'ns.csv'), expected))

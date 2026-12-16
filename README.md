@@ -55,4 +55,6 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
 
+The federal sales download retries once after a connection failure or a temporary server error. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
+
 Nova Scotia publishes the [full CSV export](https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv) through its v3 endpoint. The collector uses the same dataset and column names as earlier editions. Each live download is checked against the [published row count](https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)) before filtering. A mismatch blocks the update.

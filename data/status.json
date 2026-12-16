@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-15",
+  "retrieved": "2026-12-16",
   "count": 279,
   "mapped": 90,
   "sources": [
@@ -16,7 +16,7 @@
     {
       "name": "Nova Scotia real property disposals",
       "url": "https://data.novascotia.ca/d/2kw3-tjdw",
-      "download": "https://data.novascotia.ca/api/views/2kw3-tjdw/rows.csv?accessType=DOWNLOAD"
+      "download": "https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv"
     }
   ],
   "checks": [
@@ -25,7 +25,8 @@
     "2026-12-01",
     "2026-12-02",
     "2026-12-08",
-    "2026-12-15"
+    "2026-12-15",
+    "2026-12-16"
   ],
   "groups": [
     "CA"
