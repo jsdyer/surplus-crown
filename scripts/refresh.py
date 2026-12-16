@@ -1,5 +1,5 @@
 """Collect separately evidenced federal / provincial property records and their dated observations."""
-import csv, gzip, io, json
+import csv, gzip, io, json, os
 from hashlib import sha256
 from datetime import datetime,timezone
 from urllib.parse import urlencode
@@ -8,7 +8,23 @@ SALE='https://donnees-data.tpsgc-pwgsc.gc.ca/br1/bi-rp/bi-rp.csv'
 DFRP='https://map-carte.tbs-sct.gc.ca/dfrp-rbif/oddo/dfrp-rbif.zip'
 SERVICE='https://idgsi-rpgdi-arcgis.spac-pspc.gc.ca/gisserver/rest/services/Hosted/Public_Land_Bank/FeatureServer/2'
 BANK=SERVICE+'/query?'+urlencode({'where':'1=1','outFields':'*','outSR':'4326','f':'json'})
-NS='https://data.novascotia.ca/api/views/2kw3-tjdw/rows.csv?accessType=DOWNLOAD'
+NS='https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv'
+COUNT_URL = "https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)"
+
+
+def expected_rows(raw):
+    entry, = json.loads(raw)
+    n = str(entry["count"])
+    if not n.isascii() or not n.isdecimal() or int(n) <= 0:
+        raise ValueError("Invalid Nova Scotia source count")
+    return int(n)
+
+
+def require_complete(actual, expected):
+    if expected is not None and actual != expected:
+        raise ValueError(f"Nova Scotia CSV incomplete or changed. Expected {expected} rows, received {actual}.")
+
+
 PAGES=['https://open.canada.ca/data/en/dataset/e7a3accb-d419-4d8a-b612-0a601ba4540c','https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/public-lands-homes/bank-mapping-tool.html','https://data.novascotia.ca/d/2kw3-tjdw']
 def offers(raw, directory):
     rows=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
@@ -44,8 +60,11 @@ def housing(data):
                'kind':'Housing land bank','status':'Land bank · '+a['status'],'owner':a.get('custodian_name') or '',
                'geo':coordinates(g.get('y'),g.get('x')),'position':'Public Land Bank map point','source':PAGES[1],
                'description':'Identified for potential housing development. The project stage comes from the public land bank.'}
-def provincial(raw):
-    rows=csv.DictReader(io.StringIO(raw.decode('utf-8-sig')))
+def provincial(raw, expected=None):
+    rows=list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True))
+    require_complete(len(rows), expected)
+    if any(None in row or None in row.values() for row in rows):
+        raise ValueError("Incomplete disposal row")
     for x in rows:
         year,code,place,description=[x[k].strip() for k in ('Fiscal Year','File No.','Location','Description')]
         digest=sha256((year+'|'+code+'|'+place+'|'+description).encode()).hexdigest()[:12]
@@ -70,7 +89,8 @@ def archive(current, old, today):
 if __name__=='__main__':
     records=offers(source(SALE,'sale.csv'),source(DFRP,'dfrp.zip'))
     records.extend(housing(source(BANK,'banksites.json')))
-    records.extend(provincial(source(NS,'ns.csv')))
+    expected = None if os.environ.get('COOLCODE_SOURCE_DIR') else expected_rows(source(COUNT_URL, 'ns-count.json'))
+    records.extend(provincial(source(NS,'ns.csv'), expected))
     if sum(r['kind']=='Housing land bank' for r in records)<50 or sum(r['kind']=='Provincial disposal' for r in records)<100:raise ValueError('Source coverage incomplete')
     historic=ROOT/'data/CA.json.gz'
     prior={r['id']:r for r in json.loads(gzip.decompress(historic.read_bytes()))} if historic.exists() else {}
