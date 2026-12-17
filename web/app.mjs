@@ -15,6 +15,16 @@ fetch('./basemap.json').then(r=>r.json()).then(data=>{
 tiles.on('tileerror',()=>{$('mapnote').textContent='Some street tiles are unavailable. The regional outlines and record points remain available.'});
 $('streets').onchange=()=>{if($('streets').checked){tiles.addTo(map);map.removeLayer(areas)}else{map.removeLayer(tiles);areas.addTo(map);areas.eachLayer(s=>s.bringToBack())}};
 let records=[], filtered=[],selected=null,start=0,manifest, generation=0;
+// The search field is available before this module and both data requests.
+// Apply a shared search once, then let typing win over the saved record.
+const initialParams=new URLSearchParams(location.search);
+let edited=Boolean($('query').value), ready=false;
+if(!edited)$('query').value=initialParams.get('q')??(initialParams.has('id')?'':config.defaultQuery);
+function setReady(value){
+ ready=value;
+ for(const id of ['region','province','kind','status','owner','extra','order','clear','export','frame','prev','next'])$(id).disabled=!value;
+ if(!value)$('count').textContent='Reading records…';
+}
 const defaultOrder=(a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id);
 const perPage=24;
 function options(id,list,first){
@@ -91,6 +101,7 @@ function render(fit=true,preferred){
 }
 async function read(file){const r=await fetch(file);if(!r.ok)throw Error('Record file failed');return r.json()}
 async function region(preferred, initial){
+ setReady(false);
  const version=++generation; const g=$('region').value;
  const data=await read('./data/'+g+'.json?v=atlas');if(version!==generation)return;
  records=data.map(r=>({...r,search:folded([r.title,r.province,r.place,r.address,r.id,r.property,r.kind,r.status,r.owner,...extraTerms(r)].join(' '))})).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id));
@@ -101,11 +112,13 @@ async function region(preferred, initial){
   initial.set('province',initial.get('extra')==='bc'?'British Columbia':'Nova Scotia');
  }
  if(initial)for(const k of ['province','kind','status','owner','extra','order']){const val=initial.get(k);if([...$(k).options].some(o=>o.value===val))$(k).value=val}
- const u=new URL(location.href);u.searchParams.set('region',g);history.replaceState(null,'',u);render(true,preferred);
+ const u=new URL(location.href);u.searchParams.set('region',g);history.replaceState(null,'',u);
+ setReady(true);
+ render(true,initial&&edited?undefined:preferred);
 }
 function fail(){ $('count').textContent='The record file could not load. Reload this page to try again.'; }
 $('region').onchange=()=>{for(const id of ['query','kind','owner','status','extra'])$(id).value='';region().catch(fail)};
-$('query').oninput=()=>render();
+$('query').oninput=()=>{edited=true;if(ready)render()};
 for(const id of ['province','kind','status','owner','extra','order'])$(id).onchange=()=>render();
 $('clear').onclick=()=>{for(const id of ['query','province','kind','status','owner','extra','order'])$(id).value='';render()};
 $('prev').onclick=()=>{start=Math.max(0,start-perPage);drawList()};$('next').onclick=()=>{start+=perPage;drawList()};
@@ -116,16 +129,14 @@ $('export').onclick=()=>{
 };
 async function startApp(){
  manifest=await read('./data/status.json');
- const qs=new URLSearchParams(location.search);
+ const qs=initialParams;
  for(const g of manifest.groups)$('region').add(new Option(config.groups[g]||g,g));
  $('region').value=manifest.groups.includes(qs.get('region'))?qs.get('region'):config.defaultGroup;
  $('order').replaceChildren(...sorts.map(([v,l])=>new Option(l,v)));
  $('extra').replaceChildren(...config.extras.map(([v,l])=>new Option(l,v)));
  $('retrieved').textContent='Retrieved '+manifest.retrieved+' · '+manifest.count.toLocaleString('en-CA')+' records in this edition';
  for(const s of manifest.sources)$('sources').append(link(s.name,s.url));
- $('query').value=qs.has('q')?qs.get('q'):(qs.has('id')?'':config.defaultQuery);
  await region(qs.get('id'),qs);
- if(location.hash==='#detail')$('detail').scrollIntoView();
- if(location.hash==='#detail' && qs.has('id'))$('detail').scrollIntoView({block:'start'});
+ if(!edited&&location.hash==='#detail')$('detail').scrollIntoView({block:'start'});
 }
 startApp().catch(fail);

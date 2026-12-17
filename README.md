@@ -5,7 +5,7 @@
 Browse federal housing sites and sale listings by province or territory. Compare federal parcels across Canada and chart Nova Scotia disposal prices by fiscal year.
 
 <!-- coolcode:guide -->
-Open Familiar places to see which block at Shannon Park appears in the housing file, what the government asked for land near the Garden City Skyway or how Nova Scotia recorded a dollar at Sable River. Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Tremblay Road in Ottawa or 44 Street in Yellowknife to see why addresses alone can be misleading. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
+Type a place while the records load. The list and map use your latest search as soon as the records arrive. Open Familiar places to see which block at Shannon Park appears in the housing file, what the government asked for land near the Garden City Skyway or how Nova Scotia recorded a dollar at Sable River. Try Brandon to see a sale listing alongside a housing proposal in Manitoba. Compare Tremblay Road in Ottawa or 44 Street in Yellowknife to see why addresses alone can be misleading. Compare Port Moody Postal Station with its federal directory parcel to inspect the buildings alongside the housing stage. Open Public land over time to inspect Nova Scotia disposal counts, median prices and $1 entries by fiscal year. A missing listing has no confirmed sale outcome.
 <!-- /coolcode:guide -->
 
 ## [Familiar places](https://coolcode.ca/surplus-crown/familiar/)

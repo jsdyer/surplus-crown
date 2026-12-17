@@ -27,6 +27,30 @@ def main():
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+                # Hold each phase independently. The form is usable before the
+                # module starts, while metadata is pending, and during record I/O.
+                for phase in ("app.mjs*", "data/status.json", "data/CA.json*"):
+                    early = browser.new_page(viewport={"width": 360, "height": 820})
+                    held = []
+                    early.route("**/" + phase, lambda route: held.append(route))
+                    early.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?q=Brandon&id=bank-02717",
+                               wait_until="commit")
+                    early.wait_for_selector("#query")
+                    for _ in range(80):
+                        if held:
+                            break
+                        early.wait_for_timeout(25)
+                    assert len(held) == 1, phase
+                    early.fill("#query", "Upper Tantallon")
+                    assert "Reading records" in early.inner_text("#count"), phase
+                    assert early.is_disabled("#export"), phase
+                    held[0].continue_()
+                    early.wait_for_selector("#recordlist button")
+                    assert early.input_value("#query") == "Upper Tantallon", phase
+                    assert "upper tantallon" in early.inner_text("#detail h2").lower(), phase
+                    assert "q=Upper+Tantallon" in early.url and "id=bank-02717" not in early.url
+                    assert early.is_enabled("#export")
+                    early.close()
                 page = browser.new_page(viewport={"width": 1280, "height": 1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
