@@ -19,7 +19,7 @@ class SourceTests(unittest.TestCase):
     import sys
     sys.path.insert(0,str(ROOT/'scripts'))
     from refresh import archive
-    old={'sale-test':{'id':'sale-test','status':'Listed for sale','price':'100','history':[['2026-10-01','Listed for sale','100']]}}
+    old={'sale-test':{'id':'sale-test','kind':'Federal sale listing','province':'Manitoba','title':'Test','place':'Brandon','status':'Listed for sale','price':'100','history':[['2026-10-01','Listed for sale','100']]}}
     changed=archive([],old,'2026-11-01')[0]
     self.assertEqual(changed['status'],'No longer listed')
     self.assertEqual(len(archive([],{changed['id']:changed},'2026-11-02')[0]['history']),2)

@@ -58,3 +58,11 @@ This is an interim mitigation, not a scheduling guarantee: GitHub does not docum
 The federal sales download retries once after a connection failure or a temporary server error. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
 
 Nova Scotia publishes the [full CSV export](https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv) through its v3 endpoint. The collector uses the same dataset and column names as earlier editions. Each live download is checked against the [published row count](https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)) before filtering. A mismatch blocks the update.
+
+### Reconcile before updating history
+
+Each weekly check compares the [federal sales table](https://www.canada.ca/en/public-services-procurement/services/goods-sale/federal-properties-sale.html) with the CSV by province, city, address, listing type and asking price, ignoring row order. The page shortens “Land (vacant)” to “Land”. Differences in case, spacing, hyphens and currency formatting are normalized only for this comparison. The federal property number remains the sale history key.
+
+The Public Land Bank query must return exactly the object IDs from a separate ID-only request for this layer. Those IDs verify completeness within this download only. History uses the published unique listing ID, preserving leading zeros and separate listings under the same property number. A conflicting property number or location, or a new key replacing a disappeared listing at the same location, requires review. Addresses never establish a historical match. Publisher corrections may need review too.
+
+Both the refresh and the offline build verify stored states and reconcile incoming counts with retained unlisted records. See [source counts and check URLs](https://coolcode.ca/surplus-crown/data/status.json). A rejected update leaves the previous published edition available. These checks cannot detect an omission shared by both publisher views. For a local replay, set `COOLCODE_SOURCE_DIR` to a directory containing `sale.csv`, `sale-list.html`, `dfrp.zip`, `banksites.json`, `bank-ids.json`, `ns.csv` and `ns-count.json` from the same check.

@@ -65,6 +65,10 @@ def build(root=ROOT):
         if re.search(r"\{\{[A-Z_]+\}\}", page):
             raise ValueError("Unresolved template placeholder in web/index.html")
         rows=json.loads((stage/'data/CA.json').read_text())
+        from reconcile import check_prior, verify_counts
+        status=json.loads((stage/'data/status.json').read_text())
+        check_prior(rows,status)
+        verify_counts(rows,status['reconciliation'])
         counts=Counter(r['year'] for r in rows if r.get('year'))
         bars=''.join(f'<a href="./trends/?period={escape(y)}" aria-label="{escape(y)}, {n} disposal records">'
                      f'<b>{n}</b><i style="height:{55*n/max(counts.values()):.1f}px"></i><span>{escape(y[:4])}</span></a>'

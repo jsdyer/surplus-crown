@@ -1,15 +1,18 @@
 """Collect separately evidenced federal / provincial property records and their dated observations."""
-import csv, gzip, io, json, os, time
+import csv, gzip, io, json, time
 from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
 from hashlib import sha256
+from reconcile import check_sales, check_land_bank, check_identity, check_keys, check_prior, verify_counts
 from datetime import datetime,timezone
 from urllib.parse import urlencode
-from edition import ROOT, source, elements, txt, num, coordinates, save
+from edition import ROOT, source, elements, txt, coordinates, save, PROVINCES
 SALE='https://donnees-data.tpsgc-pwgsc.gc.ca/br1/bi-rp/bi-rp.csv'
+SALE_TABLE='https://www.canada.ca/en/public-services-procurement/services/goods-sale/federal-properties-sale.html'
 DFRP='https://map-carte.tbs-sct.gc.ca/dfrp-rbif/oddo/dfrp-rbif.zip'
 SERVICE='https://idgsi-rpgdi-arcgis.spac-pspc.gc.ca/gisserver/rest/services/Hosted/Public_Land_Bank/FeatureServer/2'
 BANK=SERVICE+'/query?'+urlencode({'where':'1=1','outFields':'*','outSR':'4326','f':'json'})
+BANK_IDS=SERVICE+'/query?'+urlencode({'where':'1=1','returnIdsOnly':'true','f':'json'})
 NS='https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv'
 COUNT_URL = "https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)"
 
@@ -47,8 +50,9 @@ def offers(raw, directory):
     if not names or len(names) != len(set(names)):
         raise ValueError('Missing or repeated federal sale headings')
     def field(row,prefix):
-        key=next((s for s in names if s.startswith(prefix)),None)
-        if key is None:raise ValueError('Missing property column '+prefix)
+        matches=[s for s in names if s.startswith(prefix)]
+        if len(matches)!=1:raise ValueError('Missing or ambiguous property column '+prefix)
+        key,=matches
         return (row[key] or '').strip()
     records=[]
     for x in rows:
@@ -66,25 +70,40 @@ def offers(raw, directory):
     by_id={r['property']:r for r in records}
     if len(by_id) != len(records):
         raise ValueError('Duplicate sale property number')
+    found=set()
     for e in elements(directory,{'Property'}):
         r=by_id.get(txt(e,'Property_Number'))
         if not r:continue
-        positions=[coordinates(txt(p,'Location/Latitude'),txt(p,'Location/Longitude')) for p in e.findall('Parcels/Parcel')]
+        if r['id'] in found:raise ValueError('Ambiguous directory property '+r['id'])
+        found.add(r['id'])
+        parcels=e.findall('Parcels/Parcel')
+        if any(PROVINCES.get(txt(p,'Location/Province_E')) != PROVINCES[r['province']] for p in parcels):
+            raise ValueError('Directory province mismatch for '+r['id'])
+        positions=[coordinates(txt(p,'Location/Latitude'),txt(p,'Location/Longitude')) for p in parcels]
         positions=[p for p in positions if p]
         if len(positions)==1:r.update(geo=positions[0],position='DFRP parcel reference point')
     return records
-def housing(data):
+def housing(data, index):
     doc=json.loads(data)
     if 'features' not in doc or doc.get('exceededTransferLimit'):raise ValueError('Incomplete federal land bank response')
+    check_land_bank(doc,index)
     for f in doc['features']:
         a=f['attributes'];g=f.get('geometry') or {};code=a['uniqueid']
-        yield {'group':'CA','id':'bank-'+str(code),'property':a.get('property_number') or '', 'title':a.get('property_name') or a['address'],
+        if (not isinstance(code,str) or not code.strip() or code!=code.strip()
+                or a['province_or_territory'] not in PROVINCES
+                or not all((a.get(k) or '').strip() for k in ('municipality','status'))
+                or not (a.get('address') or a.get('property_name') or '').strip()):
+            raise ValueError('Missing or ambiguous Public Land Bank listing identity')
+        yield {'group':'CA','id':'bank-'+code,'property':a.get('property_number') or '', 'title':a.get('property_name') or a['address'],
                'address':a.get('address') or '','place':a['municipality'],'province':a['province_or_territory'],
                'kind':'Housing land bank','status':'Land bank · '+a['status'],'owner':a.get('custodian_name') or '',
                'geo':coordinates(g.get('y'),g.get('x')),'position':'Public Land Bank map point','source':PAGES[1],
                'description':'Identified for potential housing development. The project stage comes from the public land bank.'}
 def provincial(raw, expected=None):
-    rows=list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True))
+    reader=csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''), strict=True)
+    if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
+        raise ValueError('Missing or repeated Nova Scotia columns')
+    rows=list(reader)
     require_complete(len(rows), expected)
     if any(None in row or None in row.values() for row in rows):
         raise ValueError("Incomplete disposal row")
@@ -98,7 +117,10 @@ def provincial(raw, expected=None):
 def archive(current, old, today):
     by_id={r['id']:r for r in current}
     if len(by_id)!=len(current):raise ValueError('Duplicate record key')
+    check_keys(old,by_id)
     for key,previous in old.items():
+        if key in by_id and key.startswith(('sale-','bank-')):
+            check_identity(previous,by_id[key])
         if key not in by_id and key.startswith(('sale-','bank-')):
             by_id[key]={**previous,'status':'No longer listed'}
     for key,r in by_id.items():
@@ -109,18 +131,36 @@ def archive(current, old, today):
         if not history or history[-1][1:]!=state:history.append([today,*state])
         r['history']=history
     return list(by_id.values())
-if __name__=='__main__':
-    records=offers(sale_download(),source(DFRP,'dfrp.zip'))
-    records.extend(housing(source(BANK,'banksites.json')))
-    expected = None if os.environ.get('COOLCODE_SOURCE_DIR') else expected_rows(source(COUNT_URL, 'ns-count.json'))
-    records.extend(provincial(source(NS,'ns.csv'), expected))
-    if sum(r['kind']=='Housing land bank' for r in records)<50 or sum(r['kind']=='Provincial disposal' for r in records)<100:raise ValueError('Source coverage incomplete')
+def main():
     historic=ROOT/'data/CA.json.gz'
-    prior={r['id']:r for r in json.loads(gzip.decompress(historic.read_bytes()))} if historic.exists() else {}
-    today=datetime.now(timezone.utc).date().isoformat()
-    records=archive(records,prior,today)
     status_path=ROOT/'data/status.json'
-    previous=json.loads(status_path.read_text()) if status_path.exists() else {}
-    checks=sorted(set(previous.get('checks',[])+[today]))
+    previous=json.loads(status_path.read_text())
+    prior=check_prior(json.loads(gzip.decompress(historic.read_bytes())), previous)
+    records=offers(sale_download(),source(DFRP,'dfrp.zip'))
+    sales=check_sales(records,source(SALE_TABLE,'sale-list.html'))
+    index=json.loads(source(BANK_IDS,'bank-ids.json'))
+    records.extend(housing(source(BANK,'banksites.json'),index))
+    expected=expected_rows(source(COUNT_URL,'ns-count.json'))
+    records.extend(provincial(source(NS,'ns.csv'),expected))
+    sites=len(index['objectIds'])
+    if sites<50 or expected<100:
+        raise ValueError('Source coverage incomplete')
+    today=datetime.now(timezone.utc).date().isoformat()
+    checks=sorted(set(previous['checks']+[today]))
     if checks[-1]!=today:raise ValueError('Check date precedes the last successful edition')
-    save(records,[{'name':n,'url':p,'download':d} for n,p,d in zip(['Federal real estate for sale','Canada Public Land Bank','Nova Scotia real property disposals'],PAGES,[SALE,BANK,NS])],{'checks':checks,'retrieved':today})
+    inputs=len(records)
+    if inputs!=sales+sites+expected:raise ValueError('Input counts do not reconcile')
+    records=archive(records,prior,today)
+    evidence={'sales':sales,'housing':sites,'provincial':expected,'input_rows':inputs,
+              'retained_unlisted':len(records)-inputs,'output_rows':len(records),
+              'sale_table':SALE_TABLE,'bank_object_ids':BANK_IDS,'provincial_count':COUNT_URL}
+    status={'checks':checks,'retrieved':today,'reconciliation':evidence}
+    check_prior(records,dict(status,count=len(records)))
+    verify_counts(records,evidence)
+    save(records,[{'name':n,'url':p,'download':d} for n,p,d in zip(
+        ['Federal real estate for sale','Canada Public Land Bank','Nova Scotia real property disposals'],
+        PAGES,[SALE,BANK,NS])],status)
+
+
+if __name__=='__main__':
+    main()

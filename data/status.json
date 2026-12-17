@@ -1,5 +1,5 @@
 {
-  "retrieved": "2026-12-16",
+  "retrieved": "2026-12-17",
   "count": 279,
   "mapped": 90,
   "sources": [
@@ -26,8 +26,20 @@
     "2026-12-02",
     "2026-12-08",
     "2026-12-15",
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-17"
   ],
+  "reconciliation": {
+    "sales": 2,
+    "housing": 89,
+    "provincial": 188,
+    "input_rows": 279,
+    "retained_unlisted": 0,
+    "output_rows": 279,
+    "sale_table": "https://www.canada.ca/en/public-services-procurement/services/goods-sale/federal-properties-sale.html",
+    "bank_object_ids": "https://idgsi-rpgdi-arcgis.spac-pspc.gc.ca/gisserver/rest/services/Hosted/Public_Land_Bank/FeatureServer/2/query?where=1%3D1&returnIdsOnly=true&f=json",
+    "provincial_count": "https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)"
+  },
   "groups": [
     "CA"
   ]
