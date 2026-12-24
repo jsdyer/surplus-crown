@@ -35,7 +35,9 @@ def source(url, name):
     cached = os.environ.get('COOLCODE_SOURCE_DIR')
     if cached:
         return (Path(cached) / name).read_bytes()
-    with urlopen(Request(url,headers={'User-Agent':'CoolCode public record browser'}),timeout=120) as response:
+    # The independent sale list is a small HTML page, unlike the bulk exports.
+    timeout = 30 if name == 'sale-list.html' else 120
+    with urlopen(Request(url,headers={'User-Agent':'CoolCode public record browser'}),timeout=timeout) as response:
         return response.read()
 def elements(raw, wanted):
     import io

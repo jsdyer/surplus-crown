@@ -76,6 +76,7 @@ function render(){
     'Fiscal years come from the latest Nova Scotia disposal file. We keep the original location labels, so similar names may appear separately. Price summaries use clearly written amounts, including entries marked as funds deemed paid or land exchanges. Ambiguous and missing amounts remain visible under “Unclear or missing prices”. A sum of filed prices cannot establish cash proceeds. The mix of properties changes each year.':
     'The first check establishes a baseline. Later changes compare the last observed status and asking-price text on each saved date with the previous check. A disappearance alone cannot establish a sale. A land-bank site can remain in the file after completion. Stage filters use the earlier stage for removals. Names and locations use the latest saved metadata. Record links open the latest details and dated history.';
   $('dates').textContent='Source edition retrieved '+meta.retrieved+'. A zero means no matching records for that measure. Unavailable means there was no usable price or no earlier check.';
+  if(meta.reconciliation?.sale_table_retained) $('dates').textContent+=' The unchanged federal sales CSV was last matched against the separate PSPC table on '+meta.reconciliation.sale_table_checked+'.';
   const source=meta.sources[ns?2:series==='sales'?0:1];
   $('sources').replaceChildren(link(source.url,source.name),link('../','Search all records and download matches'));
   const valid=points.filter(p=>p.value!==null);

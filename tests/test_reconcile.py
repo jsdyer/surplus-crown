@@ -5,7 +5,9 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from reconcile import check_land_bank, check_sales, check_prior, verify_counts
-from refresh import archive
+from refresh import archive, confirm_sales, SALE_TABLE
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 HTML = b"""<table><tr><th>Province/territory</th><th>City</th><th>Street address</th>
 <th>Type of listing</th><th>Price</th></tr>
@@ -25,6 +27,41 @@ class CheckDownloads(unittest.TestCase):
         for rows in (SALES[:1], SALES[:1]*2, [SALES[0],dict(SALES[1],price='5000')]):
             with self.assertRaisesRegex(ValueError,'disagree'):
                 check_sales(rows,HTML)
+
+    @patch('refresh.download')
+    def test_table_timeout_requires_both_an_unchanged_csv_and_recent_independent_proof(self, fetch):
+        rows = [dict(row, id=f'sale-{i}', property=str(i), status='Listed for sale')
+                for i, row in enumerate(SALES)]
+        prior = {row['id']: row.copy() for row in rows}
+        fetch.return_value = HTML
+        n, proof = confirm_sales(rows, b'csv', prior, {}, '2026-12-24')
+        self.assertFalse(proof['sale_table_retained'])
+        previous = dict(retrieved='2026-12-24', checks=['2026-12-24'],
+                        reconciliation=dict(proof, sales=n, sale_table=SALE_TABLE))
+        fetch.side_effect = URLError(TimeoutError())
+        count, reused = confirm_sales(rows, b'csv', prior, previous, '2027-01-01')
+        self.assertEqual(count, n)
+        self.assertTrue(reused['sale_table_retained'])
+        self.assertEqual(reused['sale_table_checked'], '2026-12-24')
+        previous['reconciliation'].update(reused)
+        previous.update(retrieved='2027-01-01', checks=['2026-12-24','2027-01-01'])
+        for raw, today in ((b'changed','2027-01-01'), (b'csv','2027-01-02'), (b'csv','2026-12-23')):
+            with self.assertRaises(URLError):
+                confirm_sales(rows, raw, prior, previous, today)
+        for changed in (rows[:1], [dict(rows[0],price='400'),rows[1]], [dict(rows[0],id='sale-6'),rows[1]]):
+            with self.assertRaises(ValueError):
+                confirm_sales(changed, b'csv', prior, previous, '2027-01-01')
+        fetch.side_effect = HTTPError(SALE_TABLE, 403, 'denied', {}, None)
+        with self.assertRaises(HTTPError):
+            confirm_sales(rows, b'csv', prior, previous, '2027-01-01')
+        fetch.side_effect = None
+        fetch.return_value = HTML.replace(b'1,400', b'1,500')
+        with self.assertRaisesRegex(ValueError, 'disagree'):
+            confirm_sales(rows, b'csv', prior, previous, '2027-01-01')
+        fetch.return_value = HTML
+        _, fresh = confirm_sales(rows, b'csv', prior, previous, '2027-01-02')
+        self.assertFalse(fresh['sale_table_retained'])
+        self.assertEqual(fresh['sale_table_checked'], '2027-01-02')
 
     def test_land_bank_rejects_a_complete_row_lost_or_replaced(self):
         index = dict(objectIdFieldName='objectid',objectIds=[1,2])

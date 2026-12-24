@@ -135,6 +135,7 @@ async function startApp(){
  $('order').replaceChildren(...sorts.map(([v,l])=>new Option(l,v)));
  $('extra').replaceChildren(...config.extras.map(([v,l])=>new Option(l,v)));
  $('retrieved').textContent='Retrieved '+manifest.retrieved+' · '+manifest.count.toLocaleString('en-CA')+' records in this edition';
+ if(manifest.reconciliation?.sale_table_retained) $('retrieved').textContent+=' The federal sales CSV is unchanged. The separate PSPC table timed out. Last matched on '+manifest.reconciliation.sale_table_checked+'.';
  for(const s of manifest.sources)$('sources').append(link(s.name,s.url));
  await region(qs.get('id'),qs);
  if(!edited&&location.hash==='#detail')$('detail').scrollIntoView({block:'start'});

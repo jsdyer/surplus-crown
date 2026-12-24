@@ -4,7 +4,7 @@ from http.client import IncompleteRead
 from urllib.error import HTTPError, URLError
 from hashlib import sha256
 from reconcile import check_sales, check_land_bank, check_identity, check_keys, check_prior, verify_counts
-from datetime import datetime,timezone
+from datetime import date,datetime,timezone
 from urllib.parse import urlencode
 from edition import ROOT, source, elements, txt, coordinates, save, PROVINCES
 SALE='https://donnees-data.tpsgc-pwgsc.gc.ca/br1/bi-rp/bi-rp.csv'
@@ -136,13 +136,43 @@ def archive(current, old, today):
         if not history or history[-1][1:]!=state:history.append([today,*state])
         r['history']=history
     return list(by_id.values())
+def confirm_sales(records, raw, prior, previous, today):
+    """Keep the original table check date when a byte-identical CSV is rechecked."""
+    checksum = sha256(raw).hexdigest()
+    try:
+        page = download(SALE_TABLE, 'sale-list.html')
+    except (TimeoutError, URLError) as error:
+        if isinstance(error, URLError) and not isinstance(error.reason, TimeoutError):
+            raise
+        proof = previous['reconciliation']
+        checked = proof.get('sale_table_checked')
+        if (not checked or proof.get('sale_table') != SALE_TABLE
+                or proof.get('sale_csv_sha256') != checksum
+                or checked not in previous['checks'] or checked > previous['retrieved']
+                or not 0 <= (date.fromisoformat(today) - date.fromisoformat(checked)).days <= 8):
+            raise
+        # No change in identities or any of the independently checked fields.
+        old = {key: row for key, row in prior.items()
+               if key.startswith('sale-') and row['status'] == 'Listed for sale'}
+        fields = ('property', 'province', 'place', 'title', 'use', 'price')
+        if (not records or len(records) != proof['sales'] or len(records) != len(old)
+                or set(old) != {row['id'] for row in records}
+                or any(row[k] != old[row['id']][k] for row in records for k in fields)):
+            raise ValueError('Changed listings require a live check of the PSPC table') from error
+        print(f'::warning::PSPC table timed out. The identical federal CSV was verified against it on {checked}.')
+        return len(records), dict(sale_table_checked=checked, sale_csv_sha256=checksum, sale_table_retained=True)
+    return check_sales(records, page), dict(sale_table_checked=today, sale_csv_sha256=checksum, sale_table_retained=False)
+
+
 def main():
     historic=ROOT/'data/CA.json.gz'
     status_path=ROOT/'data/status.json'
     previous=json.loads(status_path.read_text())
     prior=check_prior(json.loads(gzip.decompress(historic.read_bytes())), previous)
-    records=offers(sale_download(),download(DFRP,'dfrp.zip'))
-    sales=check_sales(records,download(SALE_TABLE,'sale-list.html'))
+    raw=sale_download()
+    records=offers(raw,download(DFRP,'dfrp.zip'))
+    today=datetime.now(timezone.utc).date().isoformat()
+    sales,verification=confirm_sales(records,raw,prior,previous,today)
     index=json.loads(download(BANK_IDS,'bank-ids.json'))
     records.extend(housing(download(BANK,'banksites.json'),index))
     expected=expected_rows(download(COUNT_URL,'ns-count.json'))
@@ -150,13 +180,12 @@ def main():
     sites=len(index['objectIds'])
     if sites<50 or expected<100:
         raise ValueError('Source coverage incomplete')
-    today=datetime.now(timezone.utc).date().isoformat()
     checks=sorted(set(previous['checks']+[today]))
     if checks[-1]!=today:raise ValueError('Check date precedes the last successful edition')
     inputs=len(records)
     if inputs!=sales+sites+expected:raise ValueError('Input counts do not reconcile')
     records=archive(records,prior,today)
-    evidence={'sales':sales,'housing':sites,'provincial':expected,'input_rows':inputs,
+    evidence={**verification,'sales':sales,'housing':sites,'provincial':expected,'input_rows':inputs,
               'retained_unlisted':len(records)-inputs,'output_rows':len(records),
               'sale_table':SALE_TABLE,'bank_object_ids':BANK_IDS,'provincial_count':COUNT_URL}
     status={'checks':checks,'retrieved':today,'reconciliation':evidence}

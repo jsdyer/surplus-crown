@@ -55,13 +55,15 @@ GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.y
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/surplus-crown/actions) with the [published freshness data](https://coolcode.ca/surplus-crown/data/status.json).
 <!-- /schedule-reliability -->
 
-Each source download, including the independent federal sales table, retries once after a connection failure or a temporary server error. A second failure stops publication and leaves the previous edition in place. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
+Each source download, including the independent federal sales table, retries once after a connection failure or a temporary server error. A second failure stops publication unless the separate PSPC sales page times out and the unchanged file passes the checks below. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
 
 Nova Scotia publishes the [full CSV export](https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv) through its v3 endpoint. The collector uses the same dataset and column names as earlier editions. Each live download is checked against the [published row count](https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)) before filtering. A mismatch blocks the update.
 
 ### Reconcile before updating history
 
 Each weekly check compares the [federal sales table](https://www.canada.ca/en/public-services-procurement/services/goods-sale/federal-properties-sale.html) with the CSV by province, city, address, listing type and asking price, ignoring row order. The page shortens “Land (vacant)” to “Land”. Differences in case, spacing, hyphens and currency formatting are normalized only for this comparison. The federal property number remains the sale history key.
+
+If the separate HTML page times out twice, the importer can use a match from the last eight days (one weekly interval plus one day). The newly downloaded CSV must have exactly the same SHA-256 digest and the same active IDs and listing fields. The site shows the original comparison date. Reusing a check never extends it. Missing evidence, changed listings, a malformed page or an actual disagreement stop publication.
 
 The Public Land Bank query must return exactly the object IDs from a separate ID-only request for this layer. Those IDs verify completeness within this download only. History uses the published unique listing ID, preserving leading zeros and separate listings under the same property number. A conflicting property number or location, or a new key replacing a disappeared listing at the same location, requires review. Addresses never establish a historical match. Publisher corrections may need review too.
 
