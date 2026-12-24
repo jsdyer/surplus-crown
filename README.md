@@ -55,7 +55,7 @@ GitHub Actions schedules refreshes through [pages.yml](.github/workflows/pages.y
 The [CoolCode VPS watchdog](https://github.com/jsdyer/jsdyer.github.io/tree/main/services/refresh-watchdog) checks the central registry every five minutes. With GitHub App access, it can request an overdue run through GitHub Actions after a grace period. A dispatch alone does not confirm publication. Compare the [run history](https://github.com/jsdyer/surplus-crown/actions) with the [published freshness data](https://coolcode.ca/surplus-crown/data/status.json).
 <!-- /schedule-reliability -->
 
-The federal sales download retries once after a connection failure or a temporary server error. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
+Each source download, including the independent federal sales table, retries once after a connection failure or a temporary server error. A second failure stops publication and leaves the previous edition in place. An empty list requires review before the archive can mark every property as unlisted. The importer also rejects repeated property numbers and inconsistent row widths.
 
 Nova Scotia publishes the [full CSV export](https://data.novascotia.ca/api/v3/views/2kw3-tjdw/export.csv) through its v3 endpoint. The collector uses the same dataset and column names as earlier editions. Each live download is checked against the [published row count](https://data.novascotia.ca/resource/2kw3-tjdw.json?$select=count(*)) before filtering. A mismatch blocks the update.
 

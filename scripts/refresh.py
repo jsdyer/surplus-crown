@@ -31,17 +31,22 @@ def require_complete(actual, expected):
 
 
 PAGES=['https://open.canada.ca/data/en/dataset/e7a3accb-d419-4d8a-b612-0a601ba4540c','https://www.canada.ca/en/public-services-procurement/services/infrastructure-buildings/public-lands-homes/bank-mapping-tool.html','https://data.novascotia.ca/d/2kw3-tjdw']
-def sale_download():
+def download(url, name):
     # A failed check must never become a disappearance in the sales history.
     try:
-        return source(SALE, 'sale.csv')
+        return source(url, name)
     except HTTPError as exc:
         if exc.code not in {408, 500, 502, 503, 504}:
             raise
     except (TimeoutError, ConnectionError, IncompleteRead, URLError):
         pass
+    print(f"Temporary download failure for {name}. Retrying once in 5 seconds.", flush=True)
     time.sleep(5)
-    return source(SALE, 'sale.csv')
+    return source(url, name)
+
+
+def sale_download():
+    return download(SALE, 'sale.csv')
 
 
 def offers(raw, directory):
@@ -136,12 +141,12 @@ def main():
     status_path=ROOT/'data/status.json'
     previous=json.loads(status_path.read_text())
     prior=check_prior(json.loads(gzip.decompress(historic.read_bytes())), previous)
-    records=offers(sale_download(),source(DFRP,'dfrp.zip'))
-    sales=check_sales(records,source(SALE_TABLE,'sale-list.html'))
-    index=json.loads(source(BANK_IDS,'bank-ids.json'))
-    records.extend(housing(source(BANK,'banksites.json'),index))
-    expected=expected_rows(source(COUNT_URL,'ns-count.json'))
-    records.extend(provincial(source(NS,'ns.csv'),expected))
+    records=offers(sale_download(),download(DFRP,'dfrp.zip'))
+    sales=check_sales(records,download(SALE_TABLE,'sale-list.html'))
+    index=json.loads(download(BANK_IDS,'bank-ids.json'))
+    records.extend(housing(download(BANK,'banksites.json'),index))
+    expected=expected_rows(download(COUNT_URL,'ns-count.json'))
+    records.extend(provincial(download(NS,'ns.csv'),expected))
     sites=len(index['objectIds'])
     if sites<50 or expected<100:
         raise ValueError('Source coverage incomplete')
