@@ -34,7 +34,7 @@
   "reconciliation": {
     "sale_table_checked": "2026-12-24",
     "sale_csv_sha256": "8f79174a286088a5db5ff81aee54f7fbe15c8c032bd8dd8a748edb4aa368a1ec",
-    "sale_table_retained": false,
+    "sale_table_retained": true,
     "sales": 2,
     "housing": 89,
     "provincial": 188,
