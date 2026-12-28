@@ -5,7 +5,11 @@ export const extraTerms=r=>[r.description,r.year,r.file,r.use,r.price];
 export function details(r,d){
  const amount=r.price && r.id.startsWith('sale-') && /^\d+$/.test(r.price)
   ? '$'+Number(r.price).toLocaleString('en-CA') : r.price;
- if(amount)d.append(node('p',(r.priceLabel||'Recorded price')+' · '+amount,'value'));
+ if(amount){
+  const price=node('p',(r.priceLabel||'Recorded price')+' · '+amount);
+  price.className='value';
+  d.append(price);
+ }
  facts(d,[['Custodian or publisher',r.owner],['Recorded address',r.address],['Property type',r.use],['Federal property ID',r.property],['Provincial file',r.file],['Fiscal year',r.year],['Map location',r.geo?r.position:'No official coordinates in this extract']]);
  if(r.atlas){
   href(d,r.property?'Compare property '+r.property+' with Federal Property Atlas →':'Open this unnumbered listing in the federal comparison →',r.atlas.compare);

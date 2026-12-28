@@ -121,6 +121,10 @@ def main():
                                             ('bank-CLC003','AB',None)]:
                     page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/?id={key}#detail")
                     page.wait_for_selector('#detail dl')
+                    if key == 'sale-12455':
+                        listing = next(r for r in json.loads((ROOT / 'dist/data/CA.json').read_text()) if r['id'] == key)
+                        if listing.get('price', '').isdigit():
+                            assert f"${int(listing['price']):,}" in page.inner_text('#detail .value')
                     links = page.locator('#detail a[href^="/federal-property-atlas/"]').evaluate_all('(a)=>a.map(n=>n.getAttribute("href"))')
                     query = 'property='+number if number else 'record='+key
                     expected = [f'/federal-property-atlas/compare/?region={region}&{query}']
