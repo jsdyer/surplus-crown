@@ -57,6 +57,9 @@ def main():
                 page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
                 page.wait_for_selector("#recordlist button")
                 assert page.locator(".leaflet-container").count() == 1
+                assert page.locator("#query").bounding_box()["y"] < 330
+                assert not page.is_visible("#province")
+                page.click("#refine summary")
                 page.locator("#order").select_option(index=1)
                 assert page.locator("#recordlist button").count()>0
                 page.locator("#query").fill("zzzz-no-such-match")
@@ -74,6 +77,8 @@ def main():
                 page.reload()
                 page.wait_for_selector("#recordlist button")
                 assert page.input_value("#province") == "Ontario"
+                assert "Ontario" in page.inner_text("#selected-filters")
+                page.click("#refine summary")
                 page.select_option("#province","Nova Scotia")
                 page.locator("#query").fill("Upper Tantallon")
                 page.wait_for_function("document.querySelector('#detail h2')?.textContent.toLowerCase().includes('upper tantallon')")
@@ -87,6 +92,7 @@ def main():
                 page.locator('.preview h2 a').click()
                 page.wait_for_selector('#bars button')
                 page.select_option('#metric','median')
+                page.click('#more-filters summary')
                 page.check('#exclude')
                 page.locator('#bars button').first.click()
                 chosen=page.locator('#period').inner_text()
@@ -142,6 +148,13 @@ def main():
                 page.set_viewport_size({"width":320,"height":800})
                 base=f"http://127.0.0.1:{server.server_port}/example-tool/"
                 page.goto(base)
+                page.wait_for_selector('#recordlist button')
+                assert page.locator('#query').bounding_box()['y']<330
+                assert page.locator('#recordlist button').first.bounding_box()['y']<620
+                page.fill('#query','bank-02717')
+                page.press('#query','Enter')
+                assert page.inner_text('#detail h2')=='Clements Park'
+                assert page.locator('#detail').evaluate('el=>el===document.activeElement')
                 page.locator('.familiar-start a').first.click()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert page.locator('#brandon a[href="/federal-property-atlas/compare/?region=MB&property=12455"]').count()

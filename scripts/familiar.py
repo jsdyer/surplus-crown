@@ -27,9 +27,9 @@ def gallery(stage, tool):
         evidence, source, source_label = detail(r,status)
         compare = a(r['atlas']['compare'], 'Compare federal records →', 'evidence') if r.get('atlas') else ''
         cards.append(f"""<article id="{h(slug)}"><small>{h(r['place'])} · {h(r['province'])}</small>
-        <h2>{h(name)}</h2><p>{h(story)}</p>
+        <h2>{h(name)}</h2>
         <strong>{h(r['title'])}</strong><p>{h(r['owner'])} · {h(r['status'])}</p>{evidence}
-        {a(url,'Open this record →','open-record')}{compare}{a(source,source_label+' ↗','evidence')}</article>""")
+        {a(url,'Open this record →','open-record')}<p>{h(story)}</p>{compare}{a(source,source_label+' ↗','evidence')}</article>""")
     folder = stage/'familiar'
     folder.mkdir()
     title = h(tool['title'])
@@ -38,12 +38,13 @@ def gallery(stage, tool):
     (folder/'index.html').write_text(f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{HEADING} · {title}</title><meta name="description" content="{INTRO}">
-    <link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../style.css">
+    <link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../style.css?v=lookup28">
     <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
     <body><header><nav><a href="../">← {title}</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav>
-    <div class="mast"><h1>{HEADING}</h1><p>{INTRO}</p></div></header>
-    <main><p>Source files retrieved {h(status['retrieved'])}. {LIMIT}</p>
-    <p>{menu}</p><div class="familiar-grid">{''.join(cards)}</div><p><a href="../">Search the full collection →</a></p></main></body></html>""")
+    <div class="mast"><h1>{HEADING}</h1></div></header>
+    <main><p class="edition">Retrieved {h(status['retrieved'])} · Prices reflect each source’s terms.</p>
+    <details class="places"><summary>Jump to a place</summary><p>{menu}</p></details>
+    <div class="familiar-grid">{''.join(cards)}</div><p>{LIMIT}</p><p><a href="../">Search the full collection →</a></p></main></body></html>""")
     if not cards:
         return ''
     return ('<div class="familiar-start"><strong>'+a('./familiar/','Explore '+str(len(cards))+' familiar places →')+

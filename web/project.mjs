@@ -3,6 +3,10 @@ export const config={slug:'surplus-crown',groups:{CA:'Canada'},defaultGroup:'CA'
 export function qualifies(r,k){return !k||({mapped:!!r.geo,priced:!!r.price,history:r.history?.length>1})[k]}
 export const extraTerms=r=>[r.description,r.year,r.file,r.use,r.price];
 export function details(r,d){
+ const amount=r.price && r.id.startsWith('sale-') && /^\d+$/.test(r.price)
+  ? '$'+Number(r.price).toLocaleString('en-CA') : r.price;
+ if(amount)d.append(node('p',(r.priceLabel||'Recorded price')+' · '+amount,'value'));
+ facts(d,[['Custodian or publisher',r.owner],['Recorded address',r.address],['Property type',r.use],['Federal property ID',r.property],['Provincial file',r.file],['Fiscal year',r.year],['Map location',r.geo?r.position:'No official coordinates in this extract']]);
  if(r.atlas){
   href(d,r.property?'Compare property '+r.property+' with Federal Property Atlas →':'Open this unnumbered listing in the federal comparison →',r.atlas.compare);
   if(r.atlas.search){
@@ -12,7 +16,6 @@ export function details(r,d){
    d.append(node('p','This listing has no federal property number. It stays separate even if another record has a similar name or address.'));
   }
  }
- facts(d,[['Custodian or publisher',r.owner],['Recorded address',r.address],['Property type',r.use],['Federal property ID',r.property],['Provincial file',r.file],['Fiscal year',r.year],[r.priceLabel||'Recorded price',r.price],['Map location',r.geo?r.position:'No official coordinates in this extract']]);
  d.append(node('p',r.description||'The public file lists the address and the asking terms available at its publication date.'));
  if(r.history)tabular(d,'First observation of each change',['Observed on','Published status','Asking price (CAD)'],r.history);
  href(d,'Open the source collection',r.source);

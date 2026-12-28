@@ -39,6 +39,8 @@ function select(i,scroll=false){
   period=point.period;
   [...$('bars').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
   $('period').textContent=period;
+  const active=[$('place').value,$('q').value,!$('stage-wrap').hidden&&$('stage').value,!$('exclude-wrap').hidden&&$('exclude').checked&&'Excluding $1'];
+  $('active').textContent=active.filter(Boolean).map(x=>' · '+x).join('');
   $('result').textContent=$('heading').textContent+' · '+format(point.value);
   $('back').disabled=i===0;
   $('next').disabled=i===points.length-1;
@@ -127,6 +129,9 @@ try{
   setup(true);
   $('loading').hidden=true;
   $('explore').hidden=false;
+  if(params.has('period') && params.get('period')===period){
+    document.querySelector('.trend-grid').classList.add('period-first');
+  }
 }catch{
   $('loading').textContent='The saved history could not load. Reload the page to try again.';
 }

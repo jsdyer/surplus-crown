@@ -1,5 +1,5 @@
 import {folded,selectRows,quote} from './model.mjs';
-import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=canada';
+import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=lookup28';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const v=document.createElement(tag);if(text!==undefined)v.textContent=text;if(cls)v.className=cls;return v};
 export {el};
@@ -22,7 +22,7 @@ let edited=Boolean($('query').value), ready=false;
 if(!edited)$('query').value=initialParams.get('q')??(initialParams.has('id')?'':config.defaultQuery);
 function setReady(value){
  ready=value;
- for(const id of ['region','province','kind','status','owner','extra','order','clear','export','frame','prev','next'])$(id).disabled=!value;
+ for(const id of ['region','province','kind','status','owner','extra','order','clear','go','export','frame','prev','next'])$(id).disabled=!value;
  if(!value)$('count').textContent='Reading records…';
 }
 const defaultOrder=(a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id);
@@ -72,18 +72,31 @@ function frame(){
  else map.setView(config.center,config.zoom);
  gridMarkers();
 }
+function openRecord(row){
+ pick(row);
+ document.querySelector('.workspace').classList.add('record-first');
+ $('detail').focus({preventScroll:true});
+ $('detail').scrollIntoView({block:'start'});
+}
 function pick(row,move=true){
  selected=row;$('detail').replaceChildren();
  if(row){const d=$('detail');const h=el('h2',row.title);d.append(el('p',row.kind+' · '+row.status,'eyebrow'),h,el('p',[row.place,row.province].filter(Boolean).join(', '),'subtitle'));details(row,d);
+  const back=el('button','Back to matches','return-list');
+  back.onclick=()=>{
+   document.querySelector('.workspace').classList.remove('record-first');
+   const target=$('recordlist').querySelector('.active')||$('recordlist').querySelector('button')||$('query');
+   target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+  };
+  d.append(back);
   if(move&&row.geo){map.setView(row.geo,Math.max(12,map.getZoom()));gridMarkers()}
- }else $('detail').append(el('p','No matching record.'));
+ }else $('detail').append(el('p','No matching record. Try part of the name or reset the filters.'));
  drawList();const u=new URL(location.href);if(row)u.searchParams.set('id',row.id);else u.searchParams.delete('id');for(const id of ['query','province','kind','status','owner','extra','order']){const key=id==='query'?'q':id,val=$(id).value;if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)}history.replaceState(null,'',u);
 }
 function drawList(){
  const wrap=$('recordlist');wrap.replaceChildren();
  for(const row of filtered.slice(start,start+perPage)){
   const li=el('li'),btn=el('button');btn.type='button';btn.className=row.id===selected?.id?'active':'';
-  btn.setAttribute('aria-pressed',String(row.id===selected?.id));btn.append(el('strong',row.title),el('small',[row.place,row.province].filter(Boolean).join(' · ')));btn.onclick=()=>pick(row);li.append(btn);wrap.append(li)
+  btn.setAttribute('aria-pressed',String(row.id===selected?.id));btn.append(el('strong',row.title),el('small',[row.place,row.province].filter(Boolean).join(' · ')));btn.onclick=()=>openRecord(row);li.append(btn);wrap.append(li)
  }
  $('paging').textContent=filtered.length?(start+1)+'–'+Math.min(start+perPage,filtered.length)+' of '+filtered.length.toLocaleString('en-CA'):'0 results';
  $('prev').disabled=start===0;$('next').disabled=start+perPage>=filtered.length;
@@ -97,6 +110,9 @@ function render(fit=true,preferred){
  const choice=preferred?filtered.find(r=>r.id===preferred):filtered.find(r=>r.id===old)||filtered[0];
  if(choice&&preferred){start=Math.floor(filtered.indexOf(choice)/perPage)*perPage;}
  $('count').textContent=filtered.length.toLocaleString('en-CA')+' matching records · '+filtered.filter(x=>x.geo).length.toLocaleString('en-CA')+' mapped';
+ const active=['province','kind','status','owner','extra','order'].map($).filter(i=>i.value).map(i=>i.selectedOptions[0].textContent);
+ $('selected-filters').textContent=active.length?' · '+active.join(' · '):'';
+ document.querySelector('.workspace').classList.toggle('record-first',!!preferred||filtered.length<2);
  pick(choice,false);if(preferred&&!choice)$('detail').replaceChildren(el('h2','Record unavailable'),el('p','This record ID is absent from the selected region or current filters. Clear filters or select a listed record.'));if(fit)frame();
 }
 async function read(file){const r=await fetch(file);if(!r.ok)throw Error('Record file failed');return r.json()}
@@ -118,6 +134,17 @@ async function region(preferred, initial){
 }
 function fail(){ $('count').textContent='The record file could not load. Reload this page to try again.'; }
 $('region').onchange=()=>{for(const id of ['query','kind','owner','status','extra'])$(id).value='';region().catch(fail)};
+function findMatch(){
+ if(!ready)return;
+ if(filtered.length===1)openRecord(filtered[0]);
+ else {
+  const first=$('recordlist').querySelector('button');
+  if(first){first.focus({preventScroll:true});first.scrollIntoView({block:'center'})}
+  else $('query').focus();
+ }
+}
+$('go').onclick=findMatch;
+$('query').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)findMatch()};
 $('query').oninput=()=>{edited=true;if(ready)render()};
 for(const id of ['province','kind','status','owner','extra','order'])$(id).onchange=()=>render();
 $('clear').onclick=()=>{for(const id of ['query','province','kind','status','owner','extra','order'])$(id).value='';render()};
@@ -134,10 +161,11 @@ async function startApp(){
  $('region').value=manifest.groups.includes(qs.get('region'))?qs.get('region'):config.defaultGroup;
  $('order').replaceChildren(...sorts.map(([v,l])=>new Option(l,v)));
  $('extra').replaceChildren(...config.extras.map(([v,l])=>new Option(l,v)));
- $('retrieved').textContent='Retrieved '+manifest.retrieved+' · '+manifest.count.toLocaleString('en-CA')+' records in this edition';
- if(manifest.reconciliation?.sale_table_retained) $('retrieved').textContent+=' The federal sales CSV is unchanged. The separate PSPC table timed out. Last matched on '+manifest.reconciliation.sale_table_checked+'.';
+ $('retrieved').textContent='Retrieved '+manifest.retrieved+' · '+manifest.count.toLocaleString('en-CA')+' records.';
+ if(manifest.reconciliation?.sale_table_retained) $('retrieved').textContent+=' Sales file unchanged. PSPC comparison timed out. Last match '+manifest.reconciliation.sale_table_checked+'.';
  for(const s of manifest.sources)$('sources').append(link(s.name,s.url));
  await region(qs.get('id'),qs);
  if(!edited&&location.hash==='#detail')$('detail').scrollIntoView({block:'start'});
+ if(location.hash==='#map')$('map').scrollIntoView({block:'center'});
 }
 startApp().catch(fail);
