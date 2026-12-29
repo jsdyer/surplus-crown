@@ -28,7 +28,7 @@ def gallery(stage, tool):
         compare = a(r['atlas']['compare'], 'Compare federal records →', 'evidence') if r.get('atlas') else ''
         cards.append(f"""<article id="{h(slug)}"><small>{h(r['place'])} · {h(r['province'])}</small>
         <h2>{h(name)}</h2>
-        <strong>{h(r['title'])}</strong><p>{h(r['owner'])} · {h(r['status'])}</p>{evidence}
+        <strong>{h(r['title'])}</strong><p>{h(r['status'])}</p>{evidence}
         {a(url,'Open this record →','open-record')}<p>{h(story)}</p>{compare}{a(source,source_label+' ↗','evidence')}</article>""")
     folder = stage/'familiar'
     folder.mkdir()
@@ -38,7 +38,7 @@ def gallery(stage, tool):
     (folder/'index.html').write_text(f"""<!doctype html><html lang="en-CA"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{HEADING} · {title}</title><meta name="description" content="{INTRO}">
-    <link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../style.css?v=lookup28">
+    <link rel="canonical" href="{canonical}"><link rel="stylesheet" href="../style.css?v=lookup29">
     <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script></head>
     <body><header><nav><a href="../">← {title}</a><a href="https://coolcode.ca/">CoolCode.ca</a></nav>
     <div class="mast"><h1>{HEADING}</h1></div></header>
@@ -63,14 +63,16 @@ def detail(r,status):
         fields.append('File '+r['file'])
     if r.get('year'):
         fields.append(r['year'])
-    evidence = '<p>'+h(' · '.join(fields))+'</p>'
+    info = '<p>'+h(' · '.join(fields))+'</p><p>'+h(r['owner'])+'</p>'
+    evidence = ''
     if r.get('address'):
-        evidence += '<p>'+h(r['address'])+'</p>'
+        info += '<p>'+h(r['address'])+'</p>'
     if r.get('price'):
         price = r['price']
         if r['id'].startswith('sale-') and price.isdigit():
             price = '$'+format(int(price),',')
-        evidence += '<p>'+h(r.get('priceLabel') or 'Recorded amount')+'<br><b>'+h(price)+'</b></p>'
+        evidence += '<p class="value">'+h(r.get('priceLabel') or 'Recorded amount')+'<strong>'+h(price)+'</strong></p>'
     if r.get('history'):
-        evidence += '<p>First seen with these terms · '+h(r['history'][-1][0])+'</p>'
+        info += '<p>First seen with these terms · '+h(r['history'][-1][0])+'</p>'
+    evidence += '<details><summary>File details</summary>'+info+'</details>'
     return evidence,r['source'],'Publisher’s file'

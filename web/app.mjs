@@ -1,5 +1,5 @@
 import {folded,selectRows,quote} from './model.mjs';
-import {config, details, columns, qualifies, extraTerms, sorts} from './project.mjs?v=lookup28b';
+import {config, details, columns, qualifies, extraTerms, sorts, matchSummary, recordStatus} from './project.mjs?v=lookup29';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const v=document.createElement(tag);if(text!==undefined)v.textContent=text;if(cls)v.className=cls;return v};
 export {el};
@@ -78,16 +78,58 @@ function openRecord(row){
  $('detail').focus({preventScroll:true});
  $('detail').scrollIntoView({block:'start'});
 }
+function recordActions(row){
+ const actions=el('div',undefined,'record-actions');
+ if(row.geo){
+  const locate=el('button','Show on map');
+  locate.type='button';
+  locate.onclick=()=>{
+   map.setView(row.geo,Math.max(12,map.getZoom()));
+   $('map').focus({preventScroll:true});
+   $('map').scrollIntoView({block:'center'});
+  };
+  actions.append(locate);
+ }
+ const source=link('Source ↗',row.source);
+ const copy=el('button','Copy link');
+ copy.type='button';
+ const feedback=el('span');feedback.setAttribute('role','status');
+ const url=new URL(location.pathname,location.href);
+ url.searchParams.set('region',row.group||$('region').value);
+ url.searchParams.set('id',row.id);
+ url.hash='detail';
+ copy.onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(url.href);
+   feedback.textContent='Record link copied';
+  }catch{
+   const address=el('input');
+   address.readOnly=true;
+   address.value=url.href;
+   address.setAttribute('aria-label','Record link');
+   feedback.replaceChildren(address);
+   address.select();
+  }
+ };
+ actions.append(copy,source,feedback);
+ return actions;
+}
 function pick(row,move=true){
  selected=row;$('detail').replaceChildren();
- if(row){const d=$('detail');const h=el('h2',row.title);d.append(el('p',row.kind+' · '+row.status,'eyebrow'),h,el('p',[row.place,row.province].filter(Boolean).join(', '),'subtitle'));details(row,d);
+ if(row){
+  const d=$('detail');
+  d.append(el('p',recordStatus(row),'eyebrow'),el('h2',row.title),
+    el('p',[row.place,row.province].filter(Boolean).join(', '),'subtitle'));
+  details(row,d,manifest,recordActions(row));
   const back=el('button','Back to matches','return-list');
   back.onclick=()=>{
    document.querySelector('.workspace').classList.remove('record-first');
    const target=$('recordlist').querySelector('.active')||$('recordlist').querySelector('button')||$('query');
    target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
   };
-  d.append(back);
+  const again=el('button','Search again','return-list');
+  again.onclick=()=>{$('query').focus();$('query').select()};
+  d.append(back,again);
   if(move&&row.geo){map.setView(row.geo,Math.max(12,map.getZoom()));gridMarkers()}
  }else $('detail').append(el('p','No matching record. Try part of the name or reset the filters.'));
  drawList();const u=new URL(location.href);if(row)u.searchParams.set('id',row.id);else u.searchParams.delete('id');for(const id of ['query','province','kind','status','owner','extra','order']){const key=id==='query'?'q':id,val=$(id).value;if(val)u.searchParams.set(key,val);else u.searchParams.delete(key)}history.replaceState(null,'',u);
@@ -96,8 +138,12 @@ function drawList(){
  const wrap=$('recordlist');wrap.replaceChildren();
  for(const row of filtered.slice(start,start+perPage)){
   const li=el('li'),btn=el('button');btn.type='button';btn.className=row.id===selected?.id?'active':'';
-  btn.setAttribute('aria-pressed',String(row.id===selected?.id));btn.append(el('strong',row.title),el('small',[row.place,row.province].filter(Boolean).join(' · ')));btn.onclick=()=>openRecord(row);li.append(btn);wrap.append(li)
+  btn.setAttribute('aria-pressed',String(row.id===selected?.id));
+  btn.append(el('strong',row.title),el('small',[row.place,row.province].filter(Boolean).join(' · ')),
+    el('span',matchSummary(row),'row-summary'));
+  btn.onclick=()=>openRecord(row);li.append(btn);wrap.append(li)
  }
+ $('paging').parentElement.hidden=filtered.length<=perPage;
  $('paging').textContent=filtered.length?(start+1)+'–'+Math.min(start+perPage,filtered.length)+' of '+filtered.length.toLocaleString('en-CA'):'0 results';
  $('prev').disabled=start===0;$('next').disabled=start+perPage>=filtered.length;
 }
@@ -109,7 +155,7 @@ function render(fit=true,preferred){
  start=0;
  const choice=preferred?filtered.find(r=>r.id===preferred):filtered.find(r=>r.id===old)||filtered[0];
  if(choice&&preferred){start=Math.floor(filtered.indexOf(choice)/perPage)*perPage;}
- $('count').textContent=filtered.length.toLocaleString('en-CA')+' matching records · '+filtered.filter(x=>x.geo).length.toLocaleString('en-CA')+' mapped';
+ $('count').textContent=filtered.length.toLocaleString('en-CA')+(filtered.length===1?' match':' matching')+' · '+filtered.filter(x=>x.geo).length.toLocaleString('en-CA')+' mapped';
  const active=['province','kind','status','owner','extra','order'].map($).filter(i=>i.value).map(i=>i.selectedOptions[0].textContent);
  $('selected-filters').textContent=active.length?' · '+active.join(' · '):'';
  document.querySelector('.workspace').classList.toggle('record-first',!!preferred||filtered.length<2);
@@ -161,8 +207,9 @@ async function startApp(){
  $('region').value=manifest.groups.includes(qs.get('region'))?qs.get('region'):config.defaultGroup;
  $('order').replaceChildren(...sorts.map(([v,l])=>new Option(l,v)));
  $('extra').replaceChildren(...config.extras.map(([v,l])=>new Option(l,v)));
- $('retrieved').textContent='Retrieved '+manifest.retrieved+' · '+manifest.count.toLocaleString('en-CA')+' records.';
- if(manifest.reconciliation?.sale_table_retained) $('retrieved').textContent+=' Sales file unchanged. PSPC comparison timed out. Last match '+manifest.reconciliation.sale_table_checked+'.';
+ $('retrieved').textContent='Retrieved '+manifest.retrieved;
+ $('source-status').textContent=manifest.count.toLocaleString('en-CA')+' records.';
+ if(manifest.reconciliation?.sale_table_retained) $('source-status').textContent+=' Sales file unchanged. PSPC comparison timed out. Last match '+manifest.reconciliation.sale_table_checked+'.';
  for(const s of manifest.sources)$('sources').append(link(s.name,s.url));
  await region(qs.get('id'),qs);
  if(!edited&&location.hash==='#detail')$('detail').scrollIntoView({block:'start'});

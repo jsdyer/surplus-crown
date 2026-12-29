@@ -107,3 +107,62 @@ h1{font-size:clamp(1.68rem,4vw,3rem);line-height:1.12;margin:.14em 0 0;letter-sp
  #listhead{font-size:1rem}
 }
 @media(max-width:380px){#refine .filters{grid-template-columns:1fr}}
+
+/* Keep search and the first result together. */
+.utilities{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.2rem .6rem;border-bottom:1px solid var(--line);margin-top:.25rem}
+#refine{margin:0;border:none;min-width:0}
+#refine[open]{flex-basis:100%}
+#refine[open]+.tools{margin-bottom:.5rem}
+.utilities .tools{gap:.75rem}
+.utilities button,.utilities a,.record-actions button,.record-actions a{font-size:.87rem;min-height:42px;display:inline-flex;align-items:center}
+.utilities button{border:0;background:transparent;text-decoration:underline;text-underline-offset:.17em;padding:.2rem 0;color:var(--brand)}
+.utilities button:hover{color:var(--accent)}
+.countbar{margin:.45rem 0}
+.countbar p,#retrieved{font-size:.83rem;margin:0}
+#count{font-size:.85rem}
+#listhead{margin-left:0}
+.pager[hidden]{display:none}
+.row-summary{display:block;color:#614225;font-size:.85rem;font-weight:650;overflow-wrap:anywhere}
+#recordlist button{gap:.18rem}
+#recordlist button:focus-visible{outline-offset:-3px}
+#recordlist button:hover{background:var(--tint)}
+#detail{scroll-margin-top:2rem}
+#detail p{margin:.45rem 0}
+#detail .eyebrow{font:600 .82rem/1.35 system-ui,sans-serif;letter-spacing:0}
+#detail .subtitle{margin:.15rem 0}
+#detail .record-edition{font-size:.82rem;color:var(--muted)}
+.value{display:grid;gap:.12rem;font-size:.86rem}
+.value strong{font-size:1.36rem;font-variant-numeric:tabular-nums;line-height:1.22}
+.record-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.2rem .65rem;margin-top:.6rem}
+.record-actions button:first-child{background:var(--brand);color:white}
+.record-actions button:first-child:hover{background:#4f371f}
+.record-actions span{flex-basis:100%;font-size:.87rem}
+.record-actions span:empty{display:none}
+.record-actions input{width:100%}
+.record-notes{margin:0;border-block:1px solid var(--line)}
+.record-notes summary,.familiar-grid summary{padding:.65rem 0;color:var(--brand)}
+.return-list{margin:.7rem .6rem 0 0}
+.familiar-grid details{margin:0 0 .55rem;width:100%}
+.familiar-grid .value{width:100%;margin:0}
+@media(max-width:760px){
+ #recordlist{max-height:18.5rem}
+ #refine summary{font-size:.92rem}
+ .mast{padding-block:.7rem}
+ #main{padding-top:.65rem}
+ #detail .record-actions{gap:.3rem .6rem}
+ #detail dl{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:.42rem .6rem;margin:.7rem 0}
+ #detail .eyebrow{font-size:.8rem}
+ #detail .subtitle,#detail p>a{font-size:.92rem}
+ .tools button,.tools a{font-size:.85rem}
+ .countbar{gap:.2rem .5rem}
+ #retrieved,#count{font-size:.8rem}
+}
+@media(max-width:365px){
+ .utilities .tools{gap:.58rem}
+ .tools button,.tools a,#refine summary{font-size:.8rem}
+ .record-actions button,.record-actions a{font-size:.8rem}
+ #detail .record-actions{gap:.24rem .4rem}
+ #refine summary{padding-block:.8rem}
+ .countbar #retrieved,.countbar #count{font-size:.75rem}
+ .return-list{font-size:.8rem}
+}

@@ -10,7 +10,7 @@ Type a place while the records load. The list and map use your latest search as 
 
 ## Find a record
 
-Search by place, address, property number or file as soon as the page opens. **Find** or Enter jumps to a single record or the matching list. Select a row to see its filed status, price when available and source. The map, CSV and advanced filters are still available. Shared records and selected years lead on phones. Keep the edition date and price basis visible when updating this layout.
+Search by place, address, property number or file as soon as the page opens. **Find** or Enter jumps to a single record or the matching list. Matches show their status or the published price and its basis. Open a record to see the publisher, federal comparison when available, and source file. **Copy link** shares the record ID without your search or filters. Expand its details for location notes and any observed changes. The map, CSV and advanced filters are still available. Shared records and selected years lead on phones. Keep the edition date and price basis visible when updating this layout.
 
 ## [Familiar places](https://coolcode.ca/surplus-crown/familiar/)
 

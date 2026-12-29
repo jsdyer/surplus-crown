@@ -155,10 +155,30 @@ def main():
                 page.wait_for_selector('#recordlist button')
                 assert page.locator('#query').bounding_box()['y']<330
                 assert page.locator('#recordlist button').first.bounding_box()['y']<620
+                page.fill('#query','sale-12455')
+                amount = page.locator('#detail .value strong')
+                amount.wait_for()
+                assert amount.bounding_box()['y'] < 520
+                assert amount.inner_text() in page.locator('#recordlist .row-summary').first.inner_text()
+                page.locator('#detail summary').click()
+                assert page.locator('#detail table').is_visible()
+                page.locator('#detail summary').click()
+                page.evaluate('''Object.defineProperty(navigator,'clipboard',{configurable:true,
+                    value:{writeText:async s=>{window.copied=s}}})''')
+                page.get_by_role('button',name='Copy link').click()
+                assert page.evaluate('window.copied') == base+'?region=CA&id=sale-12455#detail'
+                page.evaluate('Object.defineProperty(navigator,"clipboard",{value:undefined})')
+                page.get_by_role('button',name='Copy link').click()
+                assert page.get_by_label('Record link',exact=True).input_value()==base+'?region=CA&id=sale-12455#detail'
+                page.get_by_role('button',name='Search again').click()
+                assert page.locator('#query').evaluate('el=>el===document.activeElement')
                 page.fill('#query','bank-02717')
                 page.press('#query','Enter')
                 assert page.inner_text('#detail h2')=='Clements Park'
                 assert page.locator('#detail').evaluate('el=>el===document.activeElement')
+                assert 'Land bank · Land bank' not in page.inner_text('#detail')
+                page.get_by_role('button',name='Show on map').click()
+                assert page.locator('#map').evaluate('el=>el===document.activeElement')
                 page.locator('.familiar-start a').first.click()
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert page.locator('#brandon a[href="/federal-property-atlas/compare/?region=MB&property=12455"]').count()
